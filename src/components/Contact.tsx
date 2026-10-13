@@ -68,7 +68,7 @@ export default function Contact({
     }
 
     // Email: required, format, max 254
-    const emailRegex = /^[^s@]+@[^s@]+.[^s@]+$/;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!email) {
       errors.email = "Email is required";
     } else if (!emailRegex.test(email)) {
@@ -272,7 +272,7 @@ export default function Contact({
         if (!response.ok || !data?.success) {
           setSubmitError(
             data?.message ||
-              "Unable to send your message right now. Please try again.",
+            "Unable to send your message right now. Please try again.",
           );
           return;
         }
@@ -536,10 +536,9 @@ export default function Contact({
                       focus:ring-primary
                       w-full rounded-lg border px-3 py-2
                       focus:ring-2 focus:outline-none
-                      ${
-                        formErrors.subject
-                          ? "border-red-500"
-                          : "border-gray-300"
+                      ${formErrors.subject
+                        ? "border-red-500"
+                        : "border-gray-300"
                       }
                     `}
                   >
@@ -684,8 +683,7 @@ export default function Contact({
                         focus:ring-primary
                         w-full rounded-lg border px-3 py-2
                         focus:ring-2 focus:outline-none
-                        ${
-                          formErrors.name ? "border-red-500" : "border-gray-300"
+                        ${formErrors.name ? "border-red-500" : "border-gray-300"
                         }
                       `}
                       placeholder="Your full name"
@@ -717,10 +715,9 @@ export default function Contact({
                         focus:ring-primary
                         w-full rounded-lg border px-3 py-2
                         focus:ring-2 focus:outline-none
-                        ${
-                          formErrors.email
-                            ? "border-red-500"
-                            : "border-gray-300"
+                        ${formErrors.email
+                          ? "border-red-500"
+                          : "border-gray-300"
                         }
                       `}
                       placeholder="your.email@example.com"
@@ -752,10 +749,9 @@ export default function Contact({
                         focus:ring-primary
                         w-full rounded-lg border px-3 py-2
                         focus:ring-2 focus:outline-none
-                        ${
-                          formErrors.phone
-                            ? "border-red-500"
-                            : "border-gray-300"
+                        ${formErrors.phone
+                          ? "border-red-500"
+                          : "border-gray-300"
                         }
                       `}
                       placeholder="+91 XXXXX XXXXX"
@@ -786,10 +782,9 @@ export default function Contact({
                       focus:ring-primary
                       w-full rounded-lg border px-3 py-2
                       focus:ring-2 focus:outline-none
-                      ${
-                        formErrors.message
-                          ? "border-red-500"
-                          : "border-gray-300"
+                      ${formErrors.message
+                        ? "border-red-500"
+                        : "border-gray-300"
                       }
                     `}
                     placeholder={

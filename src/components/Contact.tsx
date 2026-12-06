@@ -22,6 +22,7 @@ export default function Contact({
   initialMode?: "contact" | "event";
 } = {}) {
   const confirmationDialog = useRef<HTMLDialogElement>(null);
+  const [listingType, setListingType] = useState<"event" | "opportunity">("event");
   const [consentAccepted, setConsentAccepted] = useState(false);
   const submission = useRef<{ payload: string; key: string } | null>(null);
   const [receipt, setReceipt] = useState("");
@@ -95,7 +96,12 @@ export default function Contact({
 
     // Message: required, min 5, max 5000
     if (!message) {
-      errors.message = mode === "event" ? "Event description is required" : "Message is required";
+      errors.message =
+        mode === "event"
+          ? listingType === "opportunity"
+            ? "Opportunity description is required"
+            : "Event description is required"
+          : "Message is required";
     } else if (message.length < 5) {
       errors.message = "Message is too short (minimum 5 characters)";
     } else if (message.length > 5000) {
@@ -163,24 +169,44 @@ export default function Contact({
           !eventData.start ||
           !eventData.end
         ) {
-          throw new Error("Please complete the required event fields.");
+          throw new Error(
+            listingType === "opportunity"
+              ? "Please complete the required opportunity fields."
+              : "Please complete the required event fields."
+          );
         }
         const start = `${eventData.start}:00+05:30`;
         const end = `${eventData.end}:00+05:30`;
         if (!Number.isFinite(Date.parse(start))) {
-          throw new Error("Choose a valid start date and time.");
+          throw new Error(
+            listingType === "opportunity"
+              ? "Choose a valid application opening date."
+              : "Choose a valid start date and time."
+          );
         }
         if (!Number.isFinite(Date.parse(end)) || Date.parse(end) <= Date.now()) {
-          throw new Error("The end date and time must be in the future.");
+          throw new Error(
+            listingType === "opportunity"
+              ? "The application deadline must be in the future."
+              : "The end date and time must be in the future."
+          );
         }
         if (Date.parse(end) <= Date.parse(start)) {
-          throw new Error("The end date and time must be after the start.");
+          throw new Error(
+            listingType === "opportunity"
+              ? "The application deadline must be after the opening date."
+              : "The end date and time must be after the start."
+          );
         }
         if (
           eventData.registrationUrl &&
           !eventData.registrationUrl.startsWith("https://")
         ) {
-          throw new Error("Use a registration link beginning with https://.");
+          throw new Error(
+            listingType === "opportunity"
+              ? "Use an application link beginning with https://."
+              : "Use a registration link beginning with https://."
+          );
         }
         if (
           eventData.documentUrl &&
@@ -193,7 +219,9 @@ export default function Contact({
         );
         if (!coordinatorPhone) {
           throw new Error(
-            "Enter the coordinator’s contact number with country code, for example +91 98765 43210.",
+            listingType === "opportunity"
+              ? "Enter the contact number with country code, for example +91 98765 43210."
+              : "Enter the coordinator’s contact number with country code, for example +91 98765 43210."
           );
         }
         if (!confirmed) {
@@ -213,6 +241,7 @@ export default function Contact({
           coordinatorPhone,
           start,
           end,
+          listingType,
           category: "soit-event",
           consentAccepted: true,
           consentVersion: submissionConsentVersion,
@@ -231,7 +260,12 @@ export default function Contact({
         });
         const result = await response.json();
         if (!response.ok || !result.success) {
-          throw new Error(result.message || "Unable to submit event.");
+          throw new Error(
+            result.message ||
+              (listingType === "opportunity"
+                ? "Unable to submit opportunity."
+                : "Unable to submit event.")
+          );
         }
         setReceipt(`${result.message} Request ID: ${result.requestId}`);
         submission.current = null;
@@ -321,7 +355,9 @@ export default function Contact({
           </h2>
           <p className="mx-auto max-w-2xl text-gray-600">
             {mode === "event"
-              ? "Share a campus event for review. All event dates and times use Indian Standard Time (IST)."
+              ? listingType === "opportunity"
+                ? "Share an internship or career opportunity for review. All dates and times use Indian Standard Time (IST)."
+                : "Share a campus event for review. All event dates and times use Indian Standard Time (IST)."
               : "Have questions about our programs or admissions? Reach out to us and we'll get back to you soon."}
           </p>
           <div className="bg-accent mx-auto mt-4 h-1 w-20"></div>
@@ -391,7 +427,10 @@ export default function Contact({
                     <h4 className="font-medium text-gray-900">Email</h4>
                     <a
                       href={`mailto:${siteContact.email}`}
-                      className="hover:text-primary text-gray-600 transition-colors"
+                      className="
+                        hover:text-primary
+                        text-gray-600 transition-colors
+                      "
                     >
                       {siteContact.email}
                     </a>
@@ -419,7 +458,10 @@ export default function Contact({
                     <h4 className="font-medium text-gray-900">Phone</h4>
                     <a
                       href={siteContact.phoneLink}
-                      className="hover:text-primary text-gray-600 transition-colors"
+                      className="
+                        hover:text-primary
+                        text-gray-600 transition-colors
+                      "
                     >
                       {siteContact.phoneDisplay}
                     </a>
@@ -439,8 +481,9 @@ export default function Contact({
                     target="_blank"
                     rel="noopener noreferrer"
                     className="
-                      text-primary hover:text-primary/80 flex items-center text-sm
-                      transition-colors
+                      text-primary
+                      hover:text-primary/80
+                      flex items-center text-sm transition-colors
                     "
                   >
                     <ExternalLink className="mr-1 size-4" />
@@ -474,7 +517,11 @@ export default function Contact({
           <div className="fade-up" style={{ transitionDelay: "0.2s" }}>
             <div className="rounded-lg bg-white p-6 shadow-md">
               <h3 className="text-primary mb-6 text-2xl font-semibold">
-                {mode === "event" ? "Submit Campus Event" : "Send a Message"}
+                {mode === "event"
+                  ? listingType === "opportunity"
+                    ? "Submit Opportunity / Internship"
+                    : "Submit Campus Event"
+                  : "Send a Message"}
               </h3>
 
               {submitSuccess ? (
@@ -485,13 +532,17 @@ export default function Contact({
                   "
                 >
                   {mode === "event"
-                    ? "Thank you! Your event request has been submitted for review."
+                    ? listingType === "opportunity"
+                      ? "Thank you! Your opportunity submission has been received for review."
+                      : "Thank you! Your event request has been submitted for review."
                     : "Thank you for your message! We'll get back to you soon."}
                 </div>
               ) : null}
 
               {receipt && (
-                <p className="mb-4 rounded-lg bg-blue-50 p-4 text-sm text-blue-700">
+                <p className="
+                  mb-4 rounded-lg bg-blue-50 p-4 text-sm text-blue-700
+                ">
                   {receipt}
                 </p>
               )}
@@ -509,10 +560,20 @@ export default function Contact({
 
               {mode === "event" && (
                 <aside
-                  className="mb-4 rounded-lg bg-gray-50 p-4 text-sm text-gray-700"
-                  aria-label="Event submission guidelines"
+                  className="
+                    mb-4 rounded-lg bg-gray-50 p-4 text-sm text-gray-700
+                  "
+                  aria-label={
+                    listingType === "opportunity"
+                      ? "Opportunity submission guidelines"
+                      : "Event submission guidelines"
+                  }
                 >
-                  <h4 className="mb-2 font-semibold">Submission guidelines</h4>
+                  <h4 className="mb-2 font-semibold">
+                    {listingType === "opportunity"
+                      ? "Opportunity submission guidelines"
+                      : "Submission guidelines"}
+                  </h4>
                   <p>{submissionGuidelines}</p>
                 </aside>
               )}
@@ -558,105 +619,230 @@ export default function Contact({
                 </div>
 
                 {mode === "event" && (
-                  <div
-                    id="event-details"
-                    className="
-                      mb-4 grid gap-4
-                      md:grid-cols-2
-                    "
-                  >
-                    {(
-                      [
-                        ["title", "Event title", "text"],
-                        ["organizer", "Organizing organization / club", "text"],
-                        [
-                          "coordinatorName",
-                          "Event coordinator / person in charge",
-                          "text",
-                        ],
-                        [
-                          "coordinatorPhone",
-                          "Coordinator contact number (with country code)",
-                          "tel",
-                        ],
-                        ["location", "Location", "text"],
-                        ["start", "Start (IST)", "datetime-local"],
-                        ["end", "End (IST)", "datetime-local"],
-                        [
-                          "registrationUrl",
-                          "Registration link (optional, HTTPS)",
-                          "url",
-                        ],
-                      ] as const
-                    ).map(([key, label, type]) => (
-                      <label
-                        key={key}
-                        className="block text-sm font-medium text-gray-700"
+                  <>
+                    <div className="mb-6">
+                      <label className="
+                        mb-2 block text-sm font-semibold text-gray-800
+                      ">
+                        What would you like to submit?
+                      </label>
+                      <div
+                        role="radiogroup"
+                        aria-label="Submission type"
+                        className="
+                          grid grid-cols-1 gap-3
+                          sm:grid-cols-2
+                        "
                       >
-                        {label}
-                        {key !== "registrationUrl" ? " *" : ""}
-                        <input
-                          type={type}
-                          required={key !== "registrationUrl"}
-                          maxLength={
-                            key === "registrationUrl"
-                              ? 2048
-                              : key === "location"
-                                ? 240
-                                : key === "coordinatorName"
-                                  ? 120
-                                  : 160
-                          }
+                        <button
+                          type="button"
+                          role="radio"
+                          aria-checked={listingType === "event"}
                           disabled={isSubmitting}
-                          placeholder={
-                            key === "coordinatorPhone"
-                              ? "+91 98765 43210"
-                              : undefined
-                          }
-                          value={eventData[key]}
-                          onChange={(e) => {
+                          onClick={() => {
+                            setListingType("event");
+                            setFormErrors({});
+                            setSubmitError("");
                             setConsentAccepted(false);
-                            setEventData({
-                              ...eventData,
-                              [key]: e.target.value,
-                            });
                           }}
-                          className="
-                            focus:ring-primary
-                            mt-2 w-full rounded-lg border border-gray-300 px-3 py-2
-                            focus:ring-2 focus:outline-none
-                          "
-                        />
-                      </label>
-                    ))}
-                    <div className="md:col-span-2">
-                      <label className="block text-sm font-medium text-gray-700">
-                        Supporting Document / Official Circular
-                        <input
-                          type="url"
+                          className={`
+                            flex items-center justify-center rounded-lg border
+                            px-4 py-3 text-sm font-medium transition-colors
+                            ${listingType === "event"
+                              ? "border-primary bg-primary text-white shadow-sm"
+                              : `
+                                border-gray-300 bg-white text-gray-700
+                                hover:bg-gray-50
+                              `
+                            }
+                          `}
+                        >
+                          Event / Workshop / Hackathon
+                        </button>
+                        <button
+                          type="button"
+                          role="radio"
+                          aria-checked={listingType === "opportunity"}
                           disabled={isSubmitting}
-                          placeholder="https://drive.google.com/..."
-                          maxLength={2048}
-                          value={eventData.documentUrl}
-                          onChange={(e) => {
+                          onClick={() => {
+                            setListingType("opportunity");
+                            setFormErrors({});
+                            setSubmitError("");
                             setConsentAccepted(false);
-                            setEventData({
-                              ...eventData,
-                              documentUrl: e.target.value,
-                            });
                           }}
-                          className="
-                            focus:ring-primary
-                            mt-2 w-full rounded-lg border border-gray-300 px-3 py-2
-                            focus:ring-2 focus:outline-none
-                          "
-                        />
-                      </label>
-                      <p className="mt-1 text-xs text-gray-500">
-                        Upload your circular, signed draft, authority-approved document, or other supporting proof to Google Drive and paste the shareable Drive link here. Make sure the reviewing authority has access to the file.
-                      </p>
+                          className={`
+                            flex items-center justify-center rounded-lg border
+                            px-4 py-3 text-sm font-medium transition-colors
+                            ${listingType === "opportunity"
+                              ? "border-primary bg-primary text-white shadow-sm"
+                              : `
+                                border-gray-300 bg-white text-gray-700
+                                hover:bg-gray-50
+                              `
+                            }
+                          `}
+                        >
+                          Internship / Opportunity
+                        </button>
+                      </div>
                     </div>
-                  </div>
+
+                    <div
+                      id="event-details"
+                      className="
+                        mb-4 grid gap-4
+                        md:grid-cols-2
+                      "
+                    >
+                      {(
+                        [
+                          [
+                            "title",
+                            listingType === "opportunity"
+                              ? "Opportunity title"
+                              : "Event title",
+                            "text",
+                            listingType === "opportunity"
+                              ? "e.g. Summer Research Internship 2026"
+                              : undefined,
+                          ],
+                          [
+                            "organizer",
+                            listingType === "opportunity"
+                              ? "Organization / Company"
+                              : "Organizing organization / club",
+                            "text",
+                            listingType === "opportunity"
+                              ? "e.g. Google, DRDO, SoIT Lab"
+                              : undefined,
+                          ],
+                          [
+                            "coordinatorName",
+                            listingType === "opportunity"
+                              ? "Contact / Coordinator name"
+                              : "Event coordinator / person in charge",
+                            "text",
+                            listingType === "opportunity"
+                              ? "e.g. Dr. A. Sharma / HR Team"
+                              : undefined,
+                          ],
+                          [
+                            "coordinatorPhone",
+                            listingType === "opportunity"
+                              ? "Contact number (with country code)"
+                              : "Coordinator contact number (with country code)",
+                            "tel",
+                            "+91 98765 43210",
+                          ],
+                          [
+                            "location",
+                            listingType === "opportunity"
+                              ? "Location / Work Mode"
+                              : "Location",
+                            "text",
+                            listingType === "opportunity"
+                              ? "e.g. Remote, Hybrid, or Campus (Bhopal)"
+                              : undefined,
+                          ],
+                          [
+                            "start",
+                            listingType === "opportunity"
+                              ? "Application Opening Date (IST)"
+                              : "Start (IST)",
+                            "datetime-local",
+                            undefined,
+                          ],
+                          [
+                            "end",
+                            listingType === "opportunity"
+                              ? "Application Deadline (IST)"
+                              : "End (IST)",
+                            "datetime-local",
+                            undefined,
+                          ],
+                          [
+                            "registrationUrl",
+                            listingType === "opportunity"
+                              ? "Application / Registration link (optional, HTTPS)"
+                              : "Registration link (optional, HTTPS)",
+                            "url",
+                            "https://...",
+                          ],
+                        ] as const
+                      ).map(([key, label, type, placeholder]) => (
+                        <label
+                          key={key}
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          {label}
+                          {key !== "registrationUrl" ? " *" : ""}
+                          <input
+                            type={type}
+                            required={key !== "registrationUrl"}
+                            maxLength={
+                              key === "registrationUrl"
+                                ? 2048
+                                : key === "location"
+                                  ? 240
+                                  : key === "coordinatorName"
+                                    ? 120
+                                    : 160
+                            }
+                            disabled={isSubmitting}
+                            placeholder={placeholder}
+                            value={eventData[key]}
+                            onChange={(e) => {
+                              setConsentAccepted(false);
+                              setEventData({
+                                ...eventData,
+                                [key]: e.target.value,
+                              });
+                            }}
+                            className="
+                              focus:ring-primary
+                              mt-2 w-full rounded-lg border border-gray-300 px-3
+                              py-2
+                              focus:ring-2 focus:outline-none
+                            "
+                          />
+                        </label>
+                      ))}
+                      <div className="md:col-span-2">
+                        <label className="
+                          block text-sm font-medium text-gray-700
+                        ">
+                          {listingType === "opportunity"
+                            ? "Supporting Document / Official Offer or Circular"
+                            : "Supporting Document / Official Circular"}
+                          <input
+                            type="url"
+                            disabled={isSubmitting}
+                            placeholder="https://drive.google.com/..."
+                            maxLength={2048}
+                            value={eventData.documentUrl}
+                            onChange={(e) => {
+                              setConsentAccepted(false);
+                              setEventData({
+                                ...eventData,
+                                documentUrl: e.target.value,
+                              });
+                            }}
+                            className="
+                              focus:ring-primary
+                              mt-2 w-full rounded-lg border border-gray-300 px-3
+                              py-2
+                              focus:ring-2 focus:outline-none
+                            "
+                          />
+                        </label>
+                        <p className="mt-1 text-xs text-gray-500">
+                          {listingType === "opportunity"
+                            ? "Upload your official circular, offer letter, brochure, or supporting document to Google Drive and paste the shareable Drive link here. Make sure the reviewing authority has access to the file."
+                            : "Upload your circular, signed draft, authority-approved document, or other supporting proof to Google Drive and paste the shareable Drive link here. Make sure the reviewing authority has access to the file."}
+                        </p>
+                      </div>
+                    </div>
+                  </>
                 )}
 
                 <div
@@ -723,7 +909,9 @@ export default function Contact({
                       placeholder="your.email@example.com"
                     />
                     {formErrors.email && (
-                      <p id="email-error" role="alert" className="mt-1 text-xs text-red-500">
+                      <p id="email-error" role="alert" className="
+                        mt-1 text-xs text-red-500
+                      ">
                         {formErrors.email}
                       </p>
                     )}
@@ -789,7 +977,9 @@ export default function Contact({
                     `}
                     placeholder={
                       mode === "event"
-                        ? "Describe the event, audience, and purpose..."
+                        ? listingType === "opportunity"
+                          ? "Describe the role, eligibility, stipend/perks, and application process..."
+                          : "Describe the event, audience, and purpose..."
                         : "Please describe your inquiry or question..."
                     }
                   ></textarea>
@@ -842,7 +1032,11 @@ export default function Contact({
                         Sending...
                       </>
                     ) : mode === "event" ? (
-                      "Submit Event"
+                      listingType === "opportunity" ? (
+                        "Submit Opportunity"
+                      ) : (
+                        "Submit Event"
+                      )
                     ) : (
                       "Send Message"
                     )}
@@ -864,22 +1058,34 @@ export default function Contact({
                   id="submission-confirmation-title"
                   className="text-primary mb-4 text-xl font-semibold"
                 >
-                  Confirm event submission
+                  {listingType === "opportunity"
+                    ? "Confirm opportunity submission"
+                    : "Confirm event submission"}
                 </h3>
                 <p className="mb-4 text-sm">
-                  Please review your event details, organizer information, coordinator contact details and links before submitting. Your request will be sent for administrative review. Submission does not guarantee approval.
+                  {listingType === "opportunity"
+                    ? "Please review your opportunity details, organization information, contact details and links before submitting. Your request will be sent for administrative review. Submission does not guarantee publication."
+                    : "Please review your event details, organizer information, coordinator contact details and links before submitting. Your request will be sent for administrative review. Submission does not guarantee approval."}
                 </p>
                 <dl className="mb-4 space-y-2 text-sm">
                   <div>
-                    <dt className="font-semibold">Event</dt>
+                    <dt className="font-semibold">
+                      {listingType === "opportunity" ? "Opportunity" : "Event"}
+                    </dt>
                     <dd>{eventData.title}</dd>
                   </div>
                   <div>
-                    <dt className="font-semibold">Organization / club</dt>
+                    <dt className="font-semibold">
+                      {listingType === "opportunity"
+                        ? "Organization / Company"
+                        : "Organization / club"}
+                    </dt>
                     <dd>{eventData.organizer}</dd>
                   </div>
                   <div>
-                    <dt className="font-semibold">Coordinator</dt>
+                    <dt className="font-semibold">
+                      {listingType === "opportunity" ? "Contact" : "Coordinator"}
+                    </dt>
                     <dd>
                       {eventData.coordinatorName} — {eventData.coordinatorPhone}
                     </dd>
@@ -917,11 +1123,16 @@ export default function Contact({
                   </button>
                   <button
                     type="button"
-                    className="btn-primary disabled:opacity-50"
+                    className="
+                      btn-primary
+                      disabled:opacity-50
+                    "
                     disabled={!consentAccepted || isSubmitting}
                     onClick={() => handleSubmit(undefined, true)}
                   >
-                    Confirm event submission request
+                    {listingType === "opportunity"
+                      ? "Confirm opportunity submission request"
+                      : "Confirm event submission request"}
                   </button>
                 </div>
               </dialog>

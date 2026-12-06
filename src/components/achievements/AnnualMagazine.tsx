@@ -1,385 +1,219 @@
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  Award,
-  BookOpen,
-  Download,
-  FileText,
-  FlaskConical,
-  Image as ImageIcon,
-  PenLine,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+
+const magazineHighlights = [
+  {
+    title: "Student writing",
+    description: "Articles and creative work",
+  },
+  {
+    title: "Achievements",
+    description: "Awards and recognitions",
+  },
+  {
+    title: "Research",
+    description: "Publications and labs",
+  },
+  {
+    title: "Campus moments",
+    description: "Events and photo pages",
+  },
+] as const;
 
 export default function AnnualMagazine() {
   return (
     <section
+      id="magazine"
       className="
-      bg-slate-50 py-14
-      sm:py-16
-    "
+        bg-white py-12
+        sm:py-16
+      "
     >
       <div
         className="
-        mx-auto max-w-7xl
-        sm:px-6
-        lg:px-8
-      "
+          mx-auto max-w-7xl px-4
+          sm:px-6
+          lg:px-8
+        "
       >
+        <header className="mx-auto mb-10 max-w-2xl text-center">
+          <p className="
+            text-xs font-semibold tracking-[0.2em] text-[#83142c] uppercase
+          ">
+            Annual Publication
+          </p>
+          <h2
+            className="
+              mt-2.5 text-3xl font-bold tracking-tight text-slate-900
+              sm:text-4xl
+              lg:text-[2.75rem]
+            "
+          >
+            Annual Magazine
+          </h2>
+          <p
+            className="
+              mt-3 text-sm/relaxed text-slate-500
+              sm:text-base
+            "
+          >
+            Stories, research highlights, and student voices from across the
+            academic year.
+          </p>
+        </header>
+
         <div
-          className={[
-            "relative overflow-hidden rounded-3xl",
-            "border border-slate-200/70",
-            "bg-white/55 backdrop-blur-xl supports-backdrop-filter:bg-white/45",
-            "shadow-[0_18px_60px_-35px_rgba(15,23,42,0.45)]",
-          ].join(" ")}
+          className="
+            relative overflow-hidden rounded-3xl bg-linear-to-br from-[#83142c]
+            via-[#6a0e22] to-[#460715] p-8 text-white
+            shadow-[0_28px_70px_-28px_rgba(70,7,21,0.65)]
+            sm:p-12
+            lg:p-16
+          "
         >
-          <div className="pointer-events-none absolute inset-0">
-            <div
-              className="
-              absolute -top-24 left-10 size-56 rounded-full bg-white/40 blur-3xl
+          <div
+            className="
+              pointer-events-none absolute inset-0
+              bg-[radial-gradient(650px_340px_at_18%_30%,rgba(255,255,255,0.10),transparent_70%)]
             "
-            />
-            <div
-              className="
-              absolute right-10 -bottom-24 size-56 rounded-full bg-white/35
-              blur-3xl
-            "
-            />
-          </div>
+            aria-hidden="true"
+          />
 
           <div
             className="
-            relative grid grid-cols-1 items-center gap-10 p-6
-            sm:p-10
-            md:grid-cols-2
-          "
+              relative z-10 grid grid-cols-1 items-center gap-10
+              md:grid-cols-12 md:gap-12
+            "
           >
-            <div>
+            <div
+              className="
+                flex justify-center perspective-distant
+                md:col-span-4 md:justify-start
+              "
+            >
               <div
                 className="
-                inline-flex items-center gap-2 rounded-full bg-slate-900/5 px-3
-                py-1.5 text-xs font-semibold text-slate-700 ring-1
-                ring-slate-900/10
-              "
+                  group relative w-52 transform-[rotateY(14deg)_rotateX(3deg)]
+                  transition-transform duration-500 ease-out transform-3d
+                  hover:transform-[rotateY(4deg)_rotateX(0deg)]
+                  motion-reduce:transform-none motion-reduce:transition-none
+                  sm:w-60
+                  lg:w-64
+                "
               >
-                <ShieldCheck className="size-4" />
-                Annual Publication
+                {/* Offset page stack for 3D book thickness */}
+                <div
+                  className="
+                    absolute inset-0 translate-x-2.5 translate-y-2 rounded-2xl
+                    bg-white/20 ring-1 ring-white/25
+                  "
+                  aria-hidden="true"
+                />
+                <div
+                  className="
+                    absolute inset-0 translate-x-1.25 translate-y-1 rounded-2xl
+                    bg-white/30
+                  "
+                  aria-hidden="true"
+                />
+
+                <div
+                  className="
+                    relative aspect-3/4 w-full overflow-hidden rounded-2xl
+                    border-l-4 border-l-white/30 bg-neutral-900
+                    shadow-[-20px_28px_50px_-12px_rgba(0,0,0,0.75)] ring-1
+                    ring-white/20
+                  "
+                >
+                  <Image
+                    src="/magazines/bodhika-cover.jpg"
+                    alt="BODHIKA - SoIT Annual Magazine Cover"
+                    fill
+                    sizes="(max-width: 768px) 240px, 256px"
+                    className="object-cover object-top"
+                    priority
+                  />
+                  <div
+                    className="
+                      pointer-events-none absolute inset-y-0 left-0 w-4
+                      bg-linear-to-r from-black/30 to-transparent
+                    "
+                    aria-hidden="true"
+                  />
+                </div>
               </div>
+            </div>
+
+            <div className="md:col-span-8">
+              <p className="text-sm font-medium tracking-wide text-white/80">
+                Annual publication
+              </p>
 
               <h2
                 className="
-                mt-4 text-3xl font-semibold tracking-tight text-slate-900
-                sm:text-4xl
-              "
+                  mt-2.5 text-4xl/tight font-bold tracking-tight text-white
+                  sm:text-5xl/tight
+                  lg:text-[3.5rem]/tight
+                "
               >
                 SoIT Annual Magazine
               </h2>
 
               <p
                 className="
-                mt-3 max-w-xl text-base/relaxed text-slate-600
-                sm:text-lg
-              "
+                  mt-4 max-w-xl text-base/relaxed text-white/85
+                  sm:text-lg
+                "
               >
-                Explore our annual magazine featuring student achievements,
-                faculty research, campus events, and key stories from the
-                academic year.
+                Student achievements, faculty research, campus events and key
+                stories from the academic year.
               </p>
 
-              <ul
-                className="
-                mt-6 grid gap-3
-                sm:grid-cols-2
-              "
-              >
-                <li
-                  className="
-                  flex items-start gap-3 rounded-xl border border-slate-200/70
-                  bg-white/50 p-3
-                "
-                >
-                  <span
-                    className="
-                    mt-0.5 inline-flex size-9 items-center justify-center
-                    rounded-lg bg-slate-900 text-white
-                  "
-                  >
-                    <BookOpen className="size-4.5" />
-                  </span>
-                  <div>
-                    <p className="text-sm font-semibold text-slate-900">
-                      Student writing
-                    </p>
-                    <p className="mt-0.5 text-sm text-slate-600">
-                      Articles, editorials, and creative work
-                    </p>
-                  </div>
-                </li>
-
-                <li
-                  className="
-                  flex items-start gap-3 rounded-xl border border-slate-200/70
-                  bg-white/50 p-3
-                "
-                >
-                  <span
-                    className="
-                    mt-0.5 inline-flex size-9 items-center justify-center
-                    rounded-lg bg-slate-900 text-white
-                  "
-                  >
-                    <Award className="size-4.5" />
-                  </span>
-                  <div>
-                    <p className="text-sm font-semibold text-slate-900">
-                      Achievements
-                    </p>
-                    <p className="mt-0.5 text-sm text-slate-600">
-                      Awards, competitions, and recognitions
-                    </p>
-                  </div>
-                </li>
-
-                <li
-                  className="
-                  flex items-start gap-3 rounded-xl border border-slate-200/70
-                  bg-white/50 p-3
-                "
-                >
-                  <span
-                    className="
-                    mt-0.5 inline-flex size-9 items-center justify-center
-                    rounded-lg bg-slate-900 text-white
-                  "
-                  >
-                    <FlaskConical className="size-4.5" />
-                  </span>
-                  <div>
-                    <p className="text-sm font-semibold text-slate-900">
-                      Research highlights
-                    </p>
-                    <p className="mt-0.5 text-sm text-slate-600">
-                      Publications, projects, and labs
-                    </p>
-                  </div>
-                </li>
-
-                <li
-                  className="
-                  flex items-start gap-3 rounded-xl border border-slate-200/70
-                  bg-white/50 p-3
-                "
-                >
-                  <span
-                    className="
-                    mt-0.5 inline-flex size-9 items-center justify-center
-                    rounded-lg bg-slate-900 text-white
-                  "
-                  >
-                    <ImageIcon className="size-4.5" />
-                  </span>
-                  <div>
-                    <p className="text-sm font-semibold text-slate-900">
-                      Campus moments
-                    </p>
-                    <p className="mt-0.5 text-sm text-slate-600">
-                      Events and activities photo pages
-                    </p>
-                  </div>
-                </li>
-              </ul>
-
-              <div
-                className="
-                mt-8 flex flex-col gap-3
-                sm:flex-row sm:items-center
-              "
-              >
+              <div className="mt-8">
                 <Link
                   href="/magazine"
-                  className={[
-                    "inline-flex items-center justify-center gap-2 rounded-full",
-                    "bg-slate-900 px-6 py-3 text-sm font-semibold text-white",
-                    "shadow-sm transition hover:bg-slate-800",
-                    "focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2",
-                  ].join(" ")}
+                  className="
+                    inline-flex items-center justify-center gap-2 rounded-full
+                    bg-white px-7 py-3 text-sm font-semibold text-[#5c0b1d]
+                    shadow-sm transition-colors duration-200
+                    hover:bg-neutral-100
+                    focus-visible:outline-2 focus-visible:outline-offset-2
+                    focus-visible:outline-white
+                  "
                 >
                   View Magazine
-                  <ArrowUpRight className="size-4" />
+                  {/* <ArrowUpRight className="size-4" /> */}
                 </Link>
               </div>
             </div>
+          </div>
 
-            <div
-              className="
-              flex items-center justify-center
-              md:justify-end
+          <div
+            className="
+              relative z-10 mt-12 grid grid-cols-2 gap-6 border-t
+              border-white/15 pt-8
+              lg:grid-cols-4
             "
-            >
-              <div className="relative w-full max-w-sm">
-                <div
-                  className={[
-                    "relative overflow-hidden rounded-2xl",
-                    "border border-white/50 bg-white/55",
-                    "backdrop-blur-xl",
-                    "shadow-[0_20px_60px_-35px_rgba(15,23,42,0.60)]",
-                  ].join(" ")}
-                >
-                  <div className="p-4">
-                    <div
-                      className="
-                      relative aspect-3/4 w-full overflow-hidden rounded-xl border
-                      border-slate-200/70 bg-slate-900 shadow-inner
-                    "
-                    >
-                      <Image
-                        src="/magazines/bodhika-cover.jpg"
-                        alt="BODHIKA - SoIT Annual Magazine Cover"
-                        fill
-                        sizes="(max-width: 768px) 100vw, 400px"
-                        className="object-cover object-top transition duration-300 hover:scale-105"
-                        priority
-                      />
-
-                      {/* Top Overlay Badge */}
-                      <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
-                        <div
-                          className="
-                          inline-flex items-center gap-1.5 rounded-full border
-                          border-white/30 bg-slate-900/80 px-3 py-1 text-xs
-                          font-semibold text-white backdrop-blur-md
-                        "
-                        >
-                          <FileText className="size-3.5" />
-                          Annual Edition
-                        </div>
-                        <div
-                          className="
-                          rounded-lg border border-white/30 bg-slate-900/80 p-1.5
-                          text-white backdrop-blur-md
-                        "
-                        >
-                          <BookOpen className="size-4" />
-                        </div>
-                      </div>
-
-                      {/* Bottom Info Bar Overlay */}
-                      <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-4 flex items-end justify-between text-white">
-                        <div>
-                          <p className="text-[11px] text-slate-300">Academic Year</p>
-                          <p className="text-sm font-bold text-white">2025-26</p>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-[11px] text-slate-300">Format</p>
-                          <p className="text-xs font-semibold text-white">Digital PDF</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      <span
-                        className="
-                        inline-flex items-center gap-2 rounded-full border
-                        border-slate-200/70 bg-white/60 px-3 py-1 text-xs
-                        font-semibold text-slate-700
-                      "
-                      >
-                        <PenLine className="size-3.5" />
-                        Student contributions
-                      </span>
-                      <span
-                        className="
-                        inline-flex items-center gap-2 rounded-full border
-                        border-slate-200/70 bg-white/60 px-3 py-1 text-xs
-                        font-semibold text-slate-700
-                      "
-                      >
-                        <Award className="size-3.5" />
-                        Year highlights
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <div
+          >
+            {magazineHighlights.map((item) => (
+              <div key={item.title}>
+                <h3 className="
+                  text-sm font-semibold text-white
+                  sm:text-base
+                ">
+                  {item.title}
+                </h3>
+                <p
                   className="
-                  pointer-events-none absolute -inset-6 -z-10 rounded-3xl
-                  bg-slate-900/10 blur-2xl
-                "
-                />
+                    mt-1 text-xs/relaxed text-white/75
+                    sm:text-sm
+                  "
+                >
+                  {item.description}
+                </p>
               </div>
-            </div>
-          </div>
-        </div>
-
-        <div
-          className="
-          mt-8 grid grid-cols-1 gap-4
-          md:grid-cols-3
-        "
-        >
-          <div
-            className="
-            rounded-2xl border border-slate-200/70 bg-white/55 p-5 text-center
-            backdrop-blur-xl
-          "
-          >
-            <div
-              className="
-              mx-auto inline-flex size-10 items-center justify-center rounded-xl
-              bg-slate-900 text-white
-            "
-            >
-              <FileText className="size-5" />
-            </div>
-            <h4 className="mt-3 text-sm font-semibold text-slate-900">100+ pages</h4>
-            <p className="mt-1 text-sm text-slate-600">
-              A complete snapshot of the academic year.
-            </p>
-          </div>
-
-          <div
-            className="
-            rounded-2xl border border-slate-200/70 bg-white/55 p-5 text-center
-            backdrop-blur-xl
-          "
-          >
-            <div
-              className="
-              mx-auto inline-flex size-10 items-center justify-center rounded-xl
-              bg-slate-900 text-white
-            "
-            >
-              <PenLine className="size-5" />
-            </div>
-            <h4 className="mt-3 text-sm font-semibold text-slate-900">
-              Student contributors
-            </h4>
-            <p className="mt-1 text-sm text-slate-600">
-              Written and curated with student participation.
-            </p>
-          </div>
-
-          <div
-            className="
-            rounded-2xl border border-slate-200/70 bg-white/55 p-5 text-center
-            backdrop-blur-xl
-          "
-          >
-            <div
-              className="
-              mx-auto inline-flex size-10 items-center justify-center rounded-xl
-              bg-slate-900 text-white
-            "
-            >
-              <Download className="size-5" />
-            </div>
-            <h4 className="mt-3 text-sm font-semibold text-slate-900">Free download</h4>
-            <p className="mt-1 text-sm text-slate-600">
-              Accessible to everyone at no cost.
-            </p>
+            ))}
           </div>
         </div>
       </div>

@@ -9,6 +9,7 @@ import CompetitionsWon from "@components/achievements/CompetitionsWon";
 import ResearchPublications from "@components/achievements/ResearchPublications";
 import CertificationsShowcase from "@components/achievements/CertificationsShowcase";
 import AnnualMagazine from "@components/achievements/AnnualMagazine";
+import AchievementsGallery from "@components/achievements/AchievementsGallery";
 
 export default function StudentAchievementsPage() {
   useEffect(() => {
@@ -35,7 +36,10 @@ export default function StudentAchievementsPage() {
     <>
       <AchievementsHero />
 
-      <div className="relative z-10 mx-auto max-w-7xl bg-white px-0">
+      <div
+        id="achievements-content"
+        className="relative z-10 mx-auto max-w-7xl scroll-mt-20 bg-white px-0"
+      >
         <div className="fade-up">
           <AchievementStats />
         </div>
@@ -62,6 +66,10 @@ export default function StudentAchievementsPage() {
 
         <div className="fade-up">
           <AnnualMagazine />
+        </div>
+
+        <div className="fade-up">
+          <AchievementsGallery />
         </div>
       </div>
     </>

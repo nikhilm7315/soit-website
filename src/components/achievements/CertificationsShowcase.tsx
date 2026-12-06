@@ -1,319 +1,395 @@
-import { BookOpen, Users, GraduationCap } from "lucide-react";
+"use client";
+
+import { useRef, useState } from "react";
+import {
+  BookOpen,
+  ChevronLeft,
+  ChevronRight,
+  GraduationCap,
+  Users,
+} from "lucide-react";
+import { certifications } from "@/data/student_achievements/certifications";
 import { cn } from "@/utils/utils";
-import { Certification, certifications } from "@/data/student_achievements/certifications";
 
-function CertificationCard({
-  cert,
-  className,
-}: {
-  cert: Certification;
-  className?: string;
-}) {
-  return (
-    <article
-      className={cn(
-        // base
-        `
-          group relative min-h-fit w-full max-w-104 overflow-hidden rounded-2xl border
-          border-slate-200/70
-        `,
-        `
-          bg-white/80 backdrop-blur-sm
-          supports-backdrop-filter:bg-white/60
-        `,
-        "shadow-[0_10px_30px_-18px_rgba(15,23,42,0.35)]",
-        `
-          transition duration-500
-          motion-reduce:transition-none
-        `,
-        // subtle glow + hover polish
-        `
-          hover:-translate-y-1 hover:border-slate-300/80 hover:bg-white/90
-          hover:shadow-[0_18px_50px_-25px_rgba(15,23,42,0.55)]
-        `,
-        className,
-      )}
-    >
-      {/* top accent */}
-      <div className="relative p-6">
-        <div
-          className={cn(
-            "pointer-events-none absolute inset-x-0 top-0 h-28 opacity-90",
-            "bg-linear-to-br",
-            cert.gradient,
-          )}
-        />
-        <div
-          className="
-          pointer-events-none absolute inset-0
-          bg-[radial-gradient(60%_40%_at_50%_0%,rgba(255,255,255,0.35)_0%,rgba(255,255,255,0)_70%)]
-        "
-        />
+const supportPillars = [
+  {
+    title: "Study Materials",
+    description:
+      "Curated guides, labs, and practice assessments aligned with certification objectives.",
+    icon: BookOpen,
+  },
+  {
+    title: "Faculty Mentorship",
+    description:
+      "Regular guidance and checkpoints from experienced mentors to keep progress on track.",
+    icon: Users,
+  },
+  {
+    title: "Study Groups",
+    description:
+      "Collaborative sessions to reinforce concepts, solve questions, and share exam strategies.",
+    icon: GraduationCap,
+  },
+] as const;
 
-        <div className="relative flex items-start justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <span
-              className={cn(
-                "inline-flex size-11 items-center justify-center rounded-xl",
-                "bg-white/85 shadow-sm ring-1 ring-white/60",
-                "transition duration-500",
-                "group-hover:bg-white",
-              )}
-              aria-hidden="true"
-            >
-              <span className={cn("text-slate-800", cert.accent)}>
-                {cert.icon}
-              </span>
-            </span>
-
-            <div className="min-w-0">
-              <h3 className="truncate text-base font-semibold text-slate-900">
-                {cert.provider}
-              </h3>
-              <p className="text-sm text-slate-300">
-                Industry certification pathways
-              </p>
-            </div>
-          </div>
-
-          <div className="shrink-0 text-right">
-            <div
-              className="
-              inline-flex items-baseline gap-1 rounded-full bg-slate-900/85 px-3
-              py-1 text-white ring-1 ring-white/20
-            "
-            >
-              {/* <span className="text-lg leading-none font-semibold">
-                {cert.count}
-              </span> */}
-              {/* <span className="text-xs opacity-80">+</span> */}
-            </div>
-            <p className="mt-1 text-xs text-slate-300">Certified students</p>
-          </div>
-        </div>
-
-        <div
-          className="
-          relative mt-7 rounded-xl border border-slate-200/70 bg-white/70 p-4
-        "
-        >
-          <p
-            className="
-            text-xs font-medium tracking-wide text-slate-600 uppercase
-          "
-          >
-            Popular certifications
-          </p>
-          <ul className="mt-3 space-y-2">
-            {cert.certifications.map((name, idx) => (
-              <li key={idx} className="flex gap-2 text-sm text-slate-700">
-                <span
-                  className={cn("mt-1.75 size-1.5 rounded-full", cert.accent)}
-                />
-                <span className="leading-relaxed">{name}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-      {/* subtle edge fade */}
-      <div
-        className="
-        pointer-events-none absolute inset-y-0 right-0 w-24 bg-linear-to-l
-        from-white/70 to-transparent
-      "
-      />
-    </article>
-  );
-}
-
-function CascadeStack({ items }: { items: Certification[] }) {
-  // tuned for 3 cards; gracefully handles fewer
-  const offsets = [
-    "md:[grid-area:stack] md:z-10 md:opacity-70 md:saturate-50 md:translate-y-0 md:hover:opacity-100 md:hover:saturate-100 md:hover:z-40 md:hover:-translate-y-6",
-    "md:[grid-area:stack] md:z-20 md:translate-x-14 md:translate-y-10 md:opacity-80 md:saturate-75 md:hover:opacity-100 md:hover:saturate-100 md:hover:z-40 md:hover:-translate-y-2",
-    "md:[grid-area:stack] md:z-30 md:translate-x-28 md:translate-y-20 md:hover:z-40 md:hover:translate-y-12",
-  ];
-
-  return (
-    <div
-      className={cn(
-        // mobile: normal flow
-        "grid grid-cols-1 gap-6",
-        // md+: overlap into a cascade
-        "md:place-items-center md:gap-0 md:[grid-template-areas:'stack']",
-      )}
-    >
-      {items.map((cert, i) => (
-        <CertificationCard
-          key={cert.provider}
-          cert={cert}
-          className={cn(
-            "md:-skew-y-[8deg]",
-            `
-              md:transition-transform md:duration-700
-              motion-reduce:md:transition-none
-            `,
-            offsets[i] ?? "md:[grid-area:stack]",
-          )}
-        />
-      ))}
-    </div>
-  );
-}
+const fixedSlotPositions = [
+  "md:[grid-area:stack] md:z-10 md:-translate-x-5 md:-translate-y-20",
+  "md:[grid-area:stack] md:z-20 md:-translate-x-2 md:-translate-y-12",
+  "md:[grid-area:stack] md:z-30 md:translate-x-1 md:-translate-y-4",
+  "md:[grid-area:stack] md:z-40 md:translate-x-4 md:translate-y-4",
+  "md:[grid-area:stack] md:z-45 md:translate-x-7 md:translate-y-12",
+  "md:[grid-area:stack] md:z-48 md:translate-x-10 md:translate-y-20",
+] as const;
 
 export default function CertificationsShowcase() {
-  const leftStack = certifications.slice(0, 3);
-  const rightStack = certifications.slice(3, 6);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const stripRef = useRef<HTMLDivElement | null>(null);
+  const displayIndex = hoveredIndex ?? activeIndex;
+
+  const scrollStrip = (direction: "prev" | "next") => {
+    if (!stripRef.current) return;
+    const width = stripRef.current.clientWidth || 260;
+    stripRef.current.scrollBy({
+      left: direction === "next" ? width : -width,
+      behavior: "smooth",
+    });
+  };
 
   return (
-    <section className="relative overflow-hidden bg-slate-50 py-16">
-      {/* background */}
+    <section
+      id="certifications"
+      className="
+        bg-slate-50 py-16
+        sm:py-20
+      "
+    >
       <div
         className="
-        pointer-events-none absolute inset-0
-        bg-[radial-gradient(900px_500px_at_20%_10%,rgba(59,130,246,0.10),transparent_60%),radial-gradient(900px_500px_at_80%_20%,rgba(245,158,11,0.10),transparent_55%)]
-      "
-      />
-
-      <div
-        className="
-        relative mx-auto max-w-7xl px-4
-        sm:px-6
-        lg:px-8
-      "
+          mx-auto max-w-7xl px-4
+          sm:px-6
+          lg:px-8
+        "
       >
-        <header className="mx-auto mb-12 max-w-2xl text-center">
+        <header className="mx-auto mb-10 max-w-2xl text-center">
+          <p
+            className="
+              text-primary text-xs font-semibold tracking-[0.2em] uppercase
+            "
+          >
+            Credentials
+          </p>
           <h2
             className="
-            text-3xl font-semibold tracking-tight text-slate-900
-            sm:text-4xl
-          "
+              mt-2.5 text-3xl font-bold tracking-tight text-slate-900
+              sm:text-4xl
+              lg:text-[2.75rem]
+            "
           >
             Industry Certifications
           </h2>
           <p
             className="
-            mt-3 text-base text-slate-600
-            sm:text-lg
-          "
+              mt-3 text-sm/relaxed text-slate-500
+              sm:text-base
+            "
           >
             Students equipped with globally recognized, job-aligned credentials
             across major platforms.
           </p>
         </header>
 
-        {/* Cascade layout */}
+        {/* Light Perspective Stack */}
         <div
           className="
-          grid grid-cols-1 gap-12
-          lg:grid-cols-2 lg:gap-10
-        "
+            relative overflow-hidden rounded-3xl border border-slate-200/80
+            bg-white p-5 shadow-[0_20px_55px_-30px_rgba(15,23,42,0.14)]
+            sm:p-12
+            lg:p-16
+          "
         >
-          <CascadeStack items={leftStack} />
-          <CascadeStack items={rightStack} />
+          <div
+            className="
+              pointer-events-none absolute inset-0
+              bg-[radial-gradient(600px_320px_at_85%_15%,rgba(10,0,128,0.04),transparent_65%)]
+            "
+            aria-hidden="true"
+          />
+
+          <div
+            className="
+              relative z-10 grid grid-cols-1 items-center gap-10
+              lg:grid-cols-12 lg:gap-10
+            "
+          >
+            {/* Left Copy & Desktop Interactive Platform Selector */}
+            <div className="lg:col-span-5">
+              <h3
+                className="
+                  text-3xl/tight font-bold tracking-tight text-slate-900
+                  sm:text-4xl/tight
+                  lg:text-[2.75rem]/tight
+                "
+              >
+                Global Credentials.
+                <span className="block">Career-Ready Skills.</span>
+              </h3>
+
+              <p
+                className="
+                  mt-4 max-w-md text-sm/relaxed text-slate-600
+                  sm:text-base
+                "
+              >
+                Students equipped with globally recognized, job-aligned
+                credentials.
+              </p>
+
+              <ul
+                className="
+                  mt-8 hidden divide-y divide-slate-200/80 border-t
+                  border-slate-200/80
+                  lg:block
+                "
+                role="tablist"
+                aria-label="Certification platforms"
+              >
+                {certifications.map((cert, idx) => {
+                  const isActive = idx === activeIndex;
+                  return (
+                    <li key={cert.provider}>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        onClick={() => setActiveIndex(idx)}
+                        className={cn(
+                          `
+                            flex w-full cursor-pointer items-center
+                            justify-between py-3 text-left text-sm
+                            transition-colors
+                          `,
+                          isActive
+                            ? "text-primary font-semibold"
+                            : `
+                              text-slate-500
+                              hover:text-slate-900
+                            `,
+                        )}
+                      >
+                        <span>{cert.provider}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+
+            {/* Right Tilted Perspective Cascade Stack (Fixed Positions) */}
+            <div
+              className="
+                md:py-24 md:pr-8
+                lg:col-span-7
+              "
+            >
+              <div
+                ref={stripRef}
+                onMouseLeave={() => setHoveredIndex(null)}
+                className="
+                  flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2
+                  [scrollbar-width:none]
+                  md:grid md:place-items-center md:gap-0 md:overflow-visible
+                  md:pb-0 md:[grid-template-areas:'stack']
+                  [&::-webkit-scrollbar]:hidden
+                "
+              >
+                {certifications.map((cert, idx) => {
+                  const isActive = idx === displayIndex;
+                  const dotColor = cert.accent
+                    .split(" ")
+                    .find((c) => c.startsWith("bg-"));
+
+                  return (
+                    <div
+                      key={cert.provider}
+                      onMouseEnter={() => setHoveredIndex(idx)}
+                      className={cn(
+                        `
+                          w-full shrink-0 snap-center
+                          md:w-full md:max-w-md md:shrink
+                        `,
+                        fixedSlotPositions[idx] ?? "md:[grid-area:stack]",
+                        isActive && "md:z-50",
+                      )}
+                    >
+                      <article
+                        onClick={() => setActiveIndex(idx)}
+                        className={cn(
+                          `
+                            cursor-pointer rounded-2xl border border-slate-200
+                            bg-white p-5 text-slate-900 shadow-sm
+                            sm:p-6
+                            md:-skew-y-6 md:transition-all md:duration-500
+                            motion-reduce:md:transition-none
+                          `,
+                          isActive
+                            ? `
+                              md:border-primary/25 md:-translate-y-5 md:bg-white
+                              md:opacity-100
+                              md:shadow-[0_24px_60px_-22px_rgba(15,23,42,0.28)]
+                            `
+                            : `
+                              md:border-slate-200/90 md:bg-slate-100/95
+                              md:text-slate-700 md:opacity-80
+                            `,
+                        )}
+                      >
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-2.5">
+                            <span
+                              className={cn(
+                                "size-2.5 shrink-0 rounded-full",
+                                dotColor ?? "bg-primary",
+                              )}
+                              aria-hidden="true"
+                            />
+                            <h4 className="text-base font-bold text-slate-900">
+                              {cert.provider}
+                            </h4>
+                          </div>
+
+                          <span className="text-xs font-medium text-slate-500">
+                            {cert.certifications.length} pathways
+                          </span>
+                        </div>
+
+                        <p
+                          className="
+                            mt-5 border-b border-slate-200/70 pb-2 text-[10px]
+                            font-semibold tracking-[0.16em] text-slate-400
+                            uppercase
+                          "
+                        >
+                          Popular Certifications
+                        </p>
+
+                        <ul className="divide-y divide-slate-200/60">
+                          {cert.certifications.map((name) => (
+                            <li
+                              key={name}
+                              className={cn(
+                                "py-2.5 text-sm font-medium text-slate-800",
+                                !isActive && "md:text-slate-600",
+                              )}
+                            >
+                              {name}
+                            </li>
+                          ))}
+                        </ul>
+                      </article>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Mobile arrow controls */}
+              <div
+                className="
+                  mt-4 flex items-center justify-center gap-3
+                  md:hidden
+                "
+              >
+                <button
+                  type="button"
+                  onClick={() => scrollStrip("prev")}
+                  aria-label="Previous certification platform"
+                  className="
+                    hover:border-primary/40 hover:text-primary
+                    inline-flex size-9 cursor-pointer items-center
+                    justify-center rounded-full border border-slate-200 bg-white
+                    text-slate-600 shadow-xs transition-colors
+                    active:scale-95
+                  "
+                >
+                  <ChevronLeft className="size-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollStrip("next")}
+                  aria-label="Next certification platform"
+                  className="
+                    hover:border-primary/40 hover:text-primary
+                    inline-flex size-9 cursor-pointer items-center
+                    justify-center rounded-full border border-slate-200 bg-white
+                    text-slate-600 shadow-xs transition-colors
+                    active:scale-95
+                  "
+                >
+                  <ChevronRight className="size-4" />
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Preparation Support */}
         <div
           className="
-          mt-16 overflow-hidden rounded-2xl border border-slate-200/70
-          bg-white/70 backdrop-blur-sm
-        "
+            mt-10 rounded-3xl border border-slate-200/80 bg-white p-7 shadow-xs
+            sm:p-10
+          "
         >
+          <div className="mx-auto max-w-2xl text-center">
+            <h3 className="text-2xl font-bold tracking-tight text-slate-900">
+              Preparation Support
+            </h3>
+            <p
+              className="
+                mt-2.5 text-sm/relaxed text-slate-600
+                sm:text-base
+              "
+            >
+              Structured resources and guidance designed to help students
+              prepare effectively and certify with confidence.
+            </p>
+          </div>
+
           <div
             className="
-            px-6 py-10
-            sm:px-10
-          "
-          >
-            <div className="mx-auto max-w-3xl text-center">
-              <h3 className="text-2xl font-semibold text-slate-900">
-                Preparation Support
-              </h3>
-              <p className="mt-3 text-slate-600">
-                Structured resources and guidance designed to help students
-                prepare effectively and certify with confidence.
-              </p>
-            </div>
-
-            <div
-              className="
-              mt-10 grid grid-cols-1 gap-6
+              mt-8 grid grid-cols-1 gap-5
               md:grid-cols-3
             "
-            >
-              <div
-                className="
-                rounded-xl border border-slate-200/70 bg-white/70 p-6
-              "
-              >
-                <div className="flex items-center gap-3">
-                  <span
-                    className="
-                    inline-flex size-10 items-center justify-center rounded-xl
-                    bg-slate-900 text-white
+          >
+            {supportPillars.map((pillar) => {
+              const Icon = pillar.icon;
+              return (
+                <div
+                  key={pillar.title}
+                  className="
+                    rounded-2xl border border-slate-200/80 bg-slate-50/70 p-6
+                    transition-colors
+                    hover:border-slate-300/80 hover:bg-slate-50
                   "
-                  >
-                    <BookOpen className="size-5" />
-                  </span>
-                  <h4 className="font-semibold text-slate-900">
-                    Study Materials
-                  </h4>
+                >
+                  <div className="flex items-center gap-3">
+                    <span
+                      className="
+                        bg-primary inline-flex size-10 items-center
+                        justify-center rounded-xl text-white
+                      "
+                    >
+                      <Icon className="size-5" />
+                    </span>
+                    <h4 className="font-semibold text-slate-900">
+                      {pillar.title}
+                    </h4>
+                  </div>
+                  <p className="mt-3 text-sm/relaxed text-slate-600">
+                    {pillar.description}
+                  </p>
                 </div>
-                <p className="mt-3 text-sm/relaxed text-slate-600">
-                  Curated guides, labs, and practice assessments aligned with
-                  certification objectives.
-                </p>
-              </div>
-
-              <div
-                className="
-                rounded-xl border border-slate-200/70 bg-white/70 p-6
-              "
-              >
-                <div className="flex items-center gap-3">
-                  <span
-                    className="
-                    inline-flex size-10 items-center justify-center rounded-xl
-                    bg-slate-900 text-white
-                  "
-                  >
-                    <Users className="size-5" />
-                  </span>
-                  <h4 className="font-semibold text-slate-900">
-                    Faculty Mentorship
-                  </h4>
-                </div>
-                <p className="mt-3 text-sm/relaxed text-slate-600">
-                  Regular guidance and checkpoints from experienced mentors to
-                  keep progress on track.
-                </p>
-              </div>
-
-              <div
-                className="
-                rounded-xl border border-slate-200/70 bg-white/70 p-6
-              "
-              >
-                <div className="flex items-center gap-3">
-                  <span
-                    className="
-                    inline-flex size-10 items-center justify-center rounded-xl
-                    bg-slate-900 text-white
-                  "
-                  >
-                    <GraduationCap className="size-5" />
-                  </span>
-                  <h4 className="font-semibold text-slate-900">Study Groups</h4>
-                </div>
-                <p className="mt-3 text-sm/relaxed text-slate-600">
-                  Collaborative sessions to reinforce concepts, solve questions,
-                  and share exam strategies.
-                </p>
-              </div>
-            </div>
+              );
+            })}
           </div>
         </div>
       </div>

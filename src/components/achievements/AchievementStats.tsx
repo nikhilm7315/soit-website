@@ -1,55 +1,88 @@
 import { stats } from "@/data/student_achievements/stats";
+import { cn } from "@/utils/utils";
 
 export default function AchievementStats() {
   return (
-    <section className="py-16">
-      <div className="mx-auto max-w-7xl">
-        <div className="mb-12 text-center">
-          <h2 className="mb-4 text-4xl font-bold text-gray-900">
+    <section
+      id="stats"
+      className="
+        bg-white py-14
+        sm:py-16
+      "
+    >
+      <div
+        className="
+          mx-auto max-w-7xl px-4
+          sm:px-6
+          lg:px-8
+        "
+      >
+        <header className="mx-auto max-w-2xl text-center">
+          <h2
+            className="
+              text-3xl font-bold tracking-tight text-slate-900
+              sm:text-4xl
+              lg:text-[2.75rem]
+            "
+          >
             Excellence by Numbers
           </h2>
-          <p className="text-lg text-gray-600">
-            A testament to our students' dedication and talent
+          <p
+            className="
+              mt-3 text-sm/relaxed text-slate-500
+              sm:text-base
+            "
+          >
+            A testament to our students&apos; dedication and talent.
           </p>
-        </div>
+        </header>
 
         <div
           className="
-          grid grid-cols-1 gap-8 px-6
-          md:grid-cols-2
-          lg:grid-cols-4
-        "
+            mt-10 overflow-hidden rounded-3xl border border-slate-200/80
+            bg-white shadow-[0_22px_55px_-24px_rgba(15,23,42,0.2)] ring-1
+            ring-slate-900/3
+          "
         >
-          {stats.map((stat, index) => (
-            <div
-              key={index}
-              className="
-                group relative overflow-hidden rounded-2xl border
-                border-gray-200 bg-white p-8 text-center shadow-lg
-                transition-all duration-300
-                hover:-translate-y-2 hover:shadow-2xl
-              "
-            >
+          <div
+            className="
+              grid grid-cols-2
+              lg:grid-cols-4
+            "
+          >
+            {stats.map((stat, index) => (
               <div
-                className="
-                absolute inset-0 bg-linear-to-br from-primary/5 to-secondary/5
-                opacity-0 transition-opacity duration-300
-                group-hover:opacity-100
-              "
-              />
-
-              <div className="relative z-10">
-                {/* <div className="mb-4 text-5xl">{stat.icon}</div> */}
-                <div className="mb-2 text-4xl font-bold text-primary">
+                key={stat.label}
+                className={cn(
+                  `
+                    px-4 py-7 text-center
+                    sm:px-6 sm:py-9
+                  `,
+                  index % 2 === 1 && "border-l border-slate-200/80",
+                  index >= 2 && `
+                    border-t border-slate-200/80
+                    lg:border-t-0
+                  `,
+                  index > 0 && "lg:border-l lg:border-slate-200/80",
+                )}
+              >
+                <p
+                  className="
+                    text-primary text-4xl font-bold tracking-tight
+                    sm:text-5xl
+                  "
+                >
                   {stat.number}
-                </div>
-                <div className="mb-1 text-lg font-semibold text-gray-900">
+                </p>
+                <p className="mt-2.5 text-sm font-semibold text-slate-900">
                   {stat.label}
-                </div>
-                <div className="text-sm text-gray-600">{stat.description}</div>
+                </p>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  {stat.description}
+                </p>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </section>

@@ -4,12 +4,39 @@ export type Branch = "all" | "aiml" | "csbs" | "csds" | "cse" | "it";
 export type Semester = "all" | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 export type EventCategory = "student-council" | "academic" | "institute" | "external-event" | "internship";
 
+/** Institutional association, independent of venue, submitter, or category. */
+export type EventScope = "campus" | "external";
+
+/** Assigned by an administrator during review, never by the submitter. */
+export type EventClassification = {
+  category: EventCategory;
+  eventScope: EventScope;
+};
+
+function isEventCategory(value: unknown): value is EventCategory {
+  return typeof value === "string" &&
+    ["student-council", "academic", "institute", "external-event", "internship"].includes(value);
+}
+
+function isEventScope(value: unknown): value is EventScope {
+  return value === "campus" || value === "external";
+}
+
+export function parseEventClassification(value: unknown): EventClassification {
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Invalid event classification");
+  const input = value as Record<string, unknown>;
+  if (Object.keys(input).some(key => !["category", "eventScope"].includes(key)) ||
+    !isEventCategory(input.category) || !isEventScope(input.eventScope)) throw new Error("Invalid event classification");
+  return { category: input.category, eventScope: input.eventScope };
+}
+
 /** Public, editorial content only. Never add submitter emails or approval tokens. */
 export type CalendarEvent = {
   id: string;
   title: string;
   description: string;
   category: EventCategory;
+  eventScope?: EventScope; // Absent on historical events; never implies campus scope.
   start: string; // ISO 8601 with explicit offset, e.g. 2026-10-25T11:00:00+05:30
   end: string;
   location: string;
@@ -25,7 +52,8 @@ export function validateEvents(events: readonly CalendarEvent[]): readonly Calen
   const ids = new Set<string>();
   for (const event of events) {
     if (!event || typeof event !== "object" || typeof event.id !== "string" ||
-      !["student-council", "academic", "institute", "external-event", "internship"].includes(event.category) ||
+      !isEventCategory(event.category) ||
+      (event.eventScope !== undefined && !isEventScope(event.eventScope)) ||
       !["all", "aiml", "csbs", "csds", "cse", "it"].includes(event.branch) ||
       !["all", 1, 2, 3, 4, 5, 6, 7, 8].includes(event.semester) ||
       !["scheduled", "cancelled"].includes(event.status)) throw new Error("Invalid public event");
@@ -55,12 +83,14 @@ export function filterEvents(events: readonly CalendarEvent[], category: "all" |
 }
 
 /** Explicit public-field allowlist: never spread private request or audit data. */
-export function eventFromApprovedRequest(id: string, event: EventRequest): CalendarEvent {
+export function eventFromApprovedRequest(id: string, event: EventRequest, classification?: EventClassification): CalendarEvent {
+  const approvedClassification = classification === undefined ? undefined : parseEventClassification(classification);
   const published: CalendarEvent = {
     id: `request-${id}`,
     title: event.title,
     description: event.description,
-    category: "institute",
+    category: approvedClassification?.category ?? "institute",
+    ...(approvedClassification ? { eventScope: approvedClassification.eventScope } : {}),
     start: event.start,
     end: event.end,
     location: event.location,

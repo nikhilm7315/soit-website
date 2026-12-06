@@ -8,6 +8,6 @@ export async function publishApprovedEvent(record: RequestRecord): Promise<strin
     throw new Error("Publication requires a queued approval.");
   }
   const sheet = requiredSetting("EVENT_SPREADSHEET_ID");
-  const id = await addPublishedEvent(sheet, eventFromApprovedRequest(record.id, record.event));
+  const id = await addPublishedEvent(sheet, eventFromApprovedRequest(record.id, record.event, record.classification));
   return id;
 }

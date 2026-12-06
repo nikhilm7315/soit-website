@@ -1,7 +1,8 @@
-import { googleRequest } from "../events/sheets";
+import { googleRequest, GoogleServiceError } from "../events/sheets";
 import { validateEvents, type CalendarEvent } from "@/lib/calendar/events";
 
-export const publishedEventHeaders = ["ID", "Title", "Description", "Category", "Start", "End", "Location", "Organizer", "Branch", "Semester", "Status", "Registration URL", "Published"];
+export const publishedEventHeaders = ["ID", "Title", "Description", "Category", "Start", "End", "Location", "Organizer", "Branch", "Semester", "Status", "Registration URL", "Published", "Event Scope"];
+export const legacyPublishedEventHeaders = publishedEventHeaders.slice(0, 13);
 type Cell = string | number | boolean;
 type SheetValues = { values?: Cell[][] };
 type SheetRequest = typeof googleRequest;
@@ -14,7 +15,8 @@ function endpoint(sheet: string) {
 
 /** Only these fields can enter the public API; never serialize a request record. */
 export function eventsFromRows(rows: Cell[][]): readonly CalendarEvent[] {
-  if (JSON.stringify(rows[0]) !== JSON.stringify(publishedEventHeaders)) {
+  if (JSON.stringify(rows[0]) !== JSON.stringify(publishedEventHeaders) &&
+    JSON.stringify(rows[0]) !== JSON.stringify(legacyPublishedEventHeaders)) {
     throw new Error("PublishedEvents headers do not match the calendar schema.");
   }
   const ids = new Set<string>();
@@ -28,7 +30,9 @@ export function eventsFromRows(rows: Cell[][]): readonly CalendarEvent[] {
     const published = text(12).toLowerCase();
     if (!["", "false", "true"].includes(published)) throw new Error("Published must be TRUE or FALSE.");
     if (published !== "true") continue; // Team drafts remain private until explicitly published.
+    if (rows[0]?.length === 13 && text(13)) throw new Error("Event Scope data requires the migrated header.");
     const registrationUrl = text(11);
+    const eventScope = text(13);
     events.push({
       id, title: text(1), description: text(2), category: text(3) as CalendarEvent["category"],
       start: text(4), end: text(5), location: text(6), organizer: text(7),
@@ -36,6 +40,7 @@ export function eventsFromRows(rows: Cell[][]): readonly CalendarEvent[] {
       semester: (text(9) === "all" ? "all" : Number(text(9))) as CalendarEvent["semester"],
       status: text(10) as CalendarEvent["status"],
       ...(registrationUrl ? { registrationUrl } : {}),
+      ...(eventScope ? { eventScope: eventScope as CalendarEvent["eventScope"] } : {}),
     });
   }
   return validateEvents(events);
@@ -44,11 +49,11 @@ export function eventsFromRows(rows: Cell[][]): readonly CalendarEvent[] {
 export function eventToRow(event: CalendarEvent): Cell[] {
   validateEvents([event]);
   return [event.id, event.title, event.description, event.category, event.start, event.end,
-    event.location, event.organizer, event.branch, event.semester, event.status, event.registrationUrl ?? "", true];
+    event.location, event.organizer, event.branch, event.semester, event.status, event.registrationUrl ?? "", true, event.eventScope ?? ""];
 }
 
 async function readTabRows(sheet: string, tab: string, request: SheetRequest): Promise<Cell[][]> {
-  const result = await request<SheetValues>(`${endpoint(sheet)}/values/${tab}!A:M?valueRenderOption=UNFORMATTED_VALUE`, "GET");
+  const result = await request<SheetValues>(`${endpoint(sheet)}/values/${tab}?valueRenderOption=UNFORMATTED_VALUE`, "GET");
   return result.values ?? [];
 }
 
@@ -61,7 +66,7 @@ export async function readPublishedEvents(sheet: string, request: SheetRequest =
   } catch {
     return primaryEvents;
   }
-  if (bufferRows.length > 1) {
+  if (bufferRows.length) {
     const bufferEvents = eventsFromRows(bufferRows);
     const seen = new Set(primaryEvents.map(e => e.id));
     for (const event of bufferEvents) {
@@ -81,26 +86,37 @@ export async function addPublishedEvent(sheet: string, event: CalendarEvent, req
     const rows = await readTabRows(sheet, "PublishedEvents", request);
     eventsFromRows(rows); // Refuse to write to an invalid register.
     if (rows.slice(1).some(row => String(row[0] ?? "").trim() === event.id)) return event.id;
-    // Empty checkboxes may read as FALSE all the way to the bottom of the grid.
-    // Allocate by actual content, including incomplete team drafts without an ID.
-    const empty = rows.findIndex((row, index) => index > 0 &&
-      !row.slice(0, 12).some(value => String(value).trim()) && String(row[12] ?? "").toLowerCase() !== "true");
-    const row = empty === -1 ? rows.length + 1 : empty + 1;
-    if (row <= 10000) {
-      await request(`${endpoint(sheet)}/values/PublishedEvents!A${row}:M${row}?valueInputOption=RAW`, "PUT", { values: [values] });
-      return event.id;
+    let bufferRows: Cell[][] = [];
+    try {
+      bufferRows = await readTabRows(sheet, "PublishedEvents_2", request);
+      eventsFromRows(bufferRows);
+    } catch (error) {
+      // Older registers may not have an overflow tab. Other failures must not hide IDs.
+      if (!(error instanceof GoogleServiceError) || error.status !== 400) throw error;
     }
-
-    // PublishedEvents is full; overflow to buffer tab PublishedEvents_2.
-    const bufferRows = await readTabRows(sheet, "PublishedEvents_2", request);
-    if (bufferRows.length) eventsFromRows(bufferRows);
-    if (bufferRows.slice(1).some(r => String(r[0] ?? "").trim() === event.id)) return event.id;
-
-    const bufferEmpty = bufferRows.findIndex((r, index) => index > 0 &&
-      !r.slice(0, 12).some(value => String(value).trim()) && String(r[12] ?? "").toLowerCase() !== "true");
-    const bufferRow = bufferEmpty === -1 ? bufferRows.length + 1 : bufferEmpty + 1;
-    if (bufferRow > 10000) throw new Error("Public calendar needs archival before adding more events.");
-    await request(`${endpoint(sheet)}/values/PublishedEvents_2!A${bufferRow}:M${bufferRow}?valueInputOption=RAW`, "PUT", { values: [values] });
+    if (bufferRows.slice(1).some(row => String(row[0] ?? "").trim() === event.id)) return event.id;
+    // Preserve drafts, including scope-only rows and unchecked Published cells.
+    const nextRow = (tabRows: Cell[][]) => {
+      const empty = tabRows.findIndex((row, index) => index > 0 &&
+        !row.some((value, column) => column === 12
+          ? String(value).toLowerCase() === "true"
+          : Boolean(String(value).trim())));
+      return empty === -1 ? tabRows.length + 1 : empty + 1;
+    };
+    const primaryRow = nextRow(rows);
+    const tab = primaryRow <= 10000 ? "PublishedEvents" : "PublishedEvents_2";
+    const targetRows = tab === "PublishedEvents" ? rows : bufferRows;
+    if (!targetRows.length) throw new Error("Prepare the overflow tab before publishing more events.");
+    const row = tab === "PublishedEvents" ? primaryRow : nextRow(bufferRows);
+    if (row > 10000) throw new Error("Public calendar needs archival before adding more events.");
+    const migrated = targetRows[0]?.length === publishedEventHeaders.length;
+    if (event.eventScope !== undefined && !migrated) {
+      throw new Error("Migrate PublishedEvents headers before publishing classified events.");
+    }
+    const endColumn = migrated ? "N" : "M";
+    await request(`${endpoint(sheet)}/values/${tab}!A${row}:${endColumn}${row}?valueInputOption=RAW`, "PUT", {
+      values: [migrated ? values : values.slice(0, 13)],
+    });
     return event.id;
   });
   queues.set(sheet, operation);

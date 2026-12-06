@@ -1,7 +1,7 @@
 type SheetMetadata = { sheets: { properties: { sheetId: number; title: string; gridProperties: { rowCount: number; columnCount: number } } }[] };
 type SheetValues = { values?: (string | number | boolean)[][] };
 
-import { publishedEventHeaders } from '../src/lib/server/calendar/sheets';
+import { publishedEventHeaders, legacyPublishedEventHeaders } from '../src/lib/server/calendar/sheets';
 import { googleRequest, requestHeaders, auditHeaders } from '../src/lib/server/events/sheets';
 
 const sheet = process.env.EVENT_SPREADSHEET_ID;
@@ -27,8 +27,15 @@ for (const definition of definitions) {
     const header = result.values?.[0] ?? [];
     const legacyRequests = ['Requests', 'Requests_2'].includes(definition.title) &&
       [15, 16, 24].includes(header.length) && JSON.stringify(header) === JSON.stringify(requestHeaders.slice(0, header.length));
-    if (header.length && !legacyRequests && JSON.stringify(header) !== JSON.stringify(definition.headers)) {
+    const legacyPublished = ['PublishedEvents', 'PublishedEvents_2'].includes(definition.title) &&
+      JSON.stringify(header) === JSON.stringify(legacyPublishedEventHeaders);
+    if (header.length && !legacyRequests && !legacyPublished && JSON.stringify(header) !== JSON.stringify(definition.headers)) {
       throw new Error(`Unexpected ${definition.title} headers; inspect the register before continuing.`);
+    }
+    if (legacyPublished) {
+      const contents = await googleRequest<SheetValues>(`${base}/values/${definition.title}?valueRenderOption=FORMULA`, 'GET');
+      if ((contents.values ?? []).slice(1).some(row => row.slice(13).some(value => String(value).trim()))) throw new Error('Event Scope columns contain data; reconcile before extending the schema.');
+      data.push({ range: `${definition.title}!N1`, values: [['Event Scope']] });
     }
     if (legacyRequests) {
       const contents = await googleRequest<SheetValues>(`${base}/values/${definition.title}`, 'GET');
@@ -67,7 +74,7 @@ for (const pub of publicSheets) {
     { repeatCell: { range: { sheetId: publicSheet, startRowIndex: 1, startColumnIndex: 0, endColumnIndex: 12 }, cell: { userEnteredFormat: { numberFormat: { type: 'TEXT' } } }, fields: 'userEnteredFormat.numberFormat' } },
     { setDataValidation: { range: { sheetId: publicSheet, startRowIndex: 1, startColumnIndex: 12, endColumnIndex: 13 }, rule: { condition: { type: 'BOOLEAN' }, strict: true, showCustomUi: true } } },
   );
-  for (const [column, values] of [[3, ['student-council', 'academic', 'institute', 'external-event', 'internship']], [8, ['all', 'aiml', 'csbs', 'csds', 'cse', 'it']], [9, ['all', '1', '2', '3', '4', '5', '6', '7', '8']], [10, ['scheduled', 'cancelled']]] as [number, string[]][]) {
+  for (const [column, values] of [[3, ['student-council', 'academic', 'institute', 'external-event', 'internship']], [8, ['all', 'aiml', 'csbs', 'csds', 'cse', 'it']], [9, ['all', '1', '2', '3', '4', '5', '6', '7', '8']], [10, ['scheduled', 'cancelled']], [13, ['campus', 'external']]] as [number, string[]][]) {
     formatting.push({ setDataValidation: { range: { sheetId: publicSheet, startRowIndex: 1, startColumnIndex: column, endColumnIndex: column + 1 }, rule: { condition: { type: 'ONE_OF_LIST', values: values.map(userEnteredValue => ({ userEnteredValue })) }, strict: true, showCustomUi: true } } });
   }
 }

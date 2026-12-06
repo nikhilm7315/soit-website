@@ -172,7 +172,7 @@ export default function CalendarsPage() {
                 ">Cancelled</p>}
                 <p className="mt-4 text-sm/7 whitespace-pre-line text-slate-600">{event.description}</p>
                 <dl className="mt-4 space-y-3 text-sm text-slate-700">
-                  <div><dt className="font-semibold">When (IST)</dt><dd><time dateTime={event.start}>{formatDate(event.start)}</time> – <time dateTime={event.end}>{formatDate(event.end)}</time></dd></div>
+                  <div><dt className="font-semibold">{event.category === "internship" ? "Application Window (IST)" : "When (IST)"}</dt><dd><time dateTime={event.start}>{formatDate(event.start)}</time> – <time dateTime={event.end}>{formatDate(event.end)}</time></dd></div>
                   <div><dt className="font-semibold">Location</dt><dd>{event.location}</dd></div>
                   <div><dt className="font-semibold">Organizer</dt><dd>{event.organizer}</dd></div>
                 </dl>

@@ -1,4 +1,5 @@
 import { randomBytes, randomUUID } from "node:crypto";
+import { parseEventClassification, type EventClassification } from "@/lib/calendar/events";
 import {
   WorkflowError,
   type Effects,
@@ -41,9 +42,17 @@ export function parseEventRequest(value: unknown): EventRequest {
     "registrationUrl",
     "documentUrl",
     "category",
+    "listingType",
   ];
   if (Object.keys(input).some(key => !keys.includes(key))) throw new Error("Unexpected request field");
   if (input.category !== "soit-event") throw new Error("Only SoIT event requests are accepted");
+  let listingType: "event" | "opportunity" = "event";
+  if (input.listingType !== undefined) {
+    if (input.listingType !== "event" && input.listingType !== "opportunity") {
+      throw new Error("Invalid listingType");
+    }
+    listingType = input.listingType;
+  }
   const text = (key: string, max: number, optional = false) => {
     const value = input[key];
     if (optional && (value === undefined || value === null)) return "";
@@ -87,6 +96,7 @@ export function parseEventRequest(value: unknown): EventRequest {
     registrationUrl,
     ...(documentUrl ? { documentUrl } : {}),
     category: "soit-event",
+    listingType,
   };
 }
 
@@ -188,18 +198,34 @@ export class EventWorkflow {
   async details(session: ReviewSession) {
     const record = await this.get(session.id);
     this.authorize(record, session.purpose, session.tokenHash);
-    return { id: record.id, event: record.event, status: record.status, publication: record.publication, purpose: session.purpose, csrf: session.csrf, decision: record.decision, reviewers: session.purpose === "review" ? (record.reviewRecipients ?? this.reviewers()).map(({ id, name }) => ({ id, name })) : [] };
+    return {
+      id: record.id,
+      event: record.event,
+      status: record.status,
+      publication: record.publication,
+      purpose: session.purpose,
+      csrf: session.csrf,
+      decision: record.decision,
+      classification: session.purpose === "review" ? record.classification : undefined,
+      reviewers: session.purpose === "review" ? (record.reviewRecipients ?? this.reviewers()).map(({ id, name }) => ({ id, name })) : [],
+      listingType: record.event.listingType ?? "event",
+    };
   }
 
-  async decide(session: ReviewSession, decision: "verify" | "approve" | "reject", reason: string, acknowledgment?: ReviewAcknowledgment) {
+  async decide(session: ReviewSession, decision: "verify" | "approve" | "reject", reason: string, acknowledgment?: ReviewAcknowledgment, classification?: unknown) {
     if ((session.purpose === "verify") !== (decision === "verify")) throw new WorkflowError(403, "This link cannot perform that action.");
     if (reason.length > 1000) throw new WorkflowError(400, "Review note is too long.");
     return this.store.transaction(async tx => {
       const record = await tx.get<RequestRecord>(this.path(session.id));
       if (!record) throw new WorkflowError(404, "Request not found.");
       this.authorize(record, session.purpose, session.tokenHash);
+      let validatedClassification: EventClassification | undefined;
+      if (decision === "approve" || (decision === "reject" && classification !== undefined)) {
+        try { validatedClassification = parseEventClassification(classification); }
+        catch { throw new WorkflowError(400, "Select a valid event category and scope before approving."); }
+      }
       const target = decision === "verify" ? "Pending" : decision === "approve" ? "Approved" : "Rejected";
-      if (record.status === target) return { id: record.id, status: record.status, decision: record.decision };
+      if (record.status === target) return { id: record.id, status: record.status, decision: record.decision, classification: record.classification };
       const expected = decision === "verify" ? "Awaiting verification" : "Pending";
       if (record.status !== expected) throw new WorkflowError(409, "This request has already been handled.");
       if (decision !== "verify") {
@@ -210,12 +236,15 @@ export class EventWorkflow {
         record.decision = { reviewerId: reviewer.id, reviewerName: reviewer.name, acknowledgment: typed.trim(), at: this.now(), action: decision === "approve" ? "Approved" : "Rejected", attribution: "self-declared" };
       }
       record.status = target;
-      if (decision === "approve") record.publication = { status: "queued" };
+      if (decision === "approve") {
+        record.classification = validatedClassification!;
+        record.publication = { status: "queued" };
+      }
       if (decision === "verify") record.reviewExpires = this.now() + day;
       record.audit.push({ at: this.now(), action: target, actor: decision === "verify" ? record.event.email : `self-declared reviewer: ${record.decision!.reviewerName} (${record.decision!.reviewerId})`, reason });
       record.revision++;
       tx.set(this.path(record.id), record);
-      return { id: record.id, status: record.status, decision: record.decision };
+      return { id: record.id, status: record.status, decision: record.decision, classification: record.classification };
     });
   }
 

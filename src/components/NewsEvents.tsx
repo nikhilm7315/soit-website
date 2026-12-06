@@ -1,159 +1,205 @@
 "use client";
 
-import { useState, useCallback } from "react";
-import Image from "next/image";
-import { Calendar } from "lucide-react";
+import { useState, useCallback, useRef, type KeyboardEvent } from "react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { newsItems } from "@/data/news_and_events/news";
-import WorkInProgress from "@/components/WorkInProgress";
+import { validateEvents, type CalendarEvent } from "@/lib/calendar/events";
+import NewsEventsHeader from "./news-events/NewsEventsHeader";
+import FeaturedNewsCard from "./news-events/FeaturedNewsCard";
+import SupportingNewsCard from "./news-events/SupportingNewsCard";
+import FeaturedEventCard from "./news-events/FeaturedEventCard";
+import SupportingEventCard from "./news-events/SupportingEventCard";
+import EventEmptyState from "./news-events/EventEmptyState";
+import EventLoadingSkeleton from "./news-events/EventLoadingSkeleton";
 
 export default function NewsEvents() {
-  const [activeTab, setActiveTab] = useState("news");
+  const [activeTab, setActiveTab] = useState<"news" | "events">("news");
 
-  const handleTabChange = useCallback((tab: string) => {
+  const [events, setEvents] = useState<readonly CalendarEvent[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const requested = useRef(false);
+
+  const handleTabChange = useCallback((tab: "news" | "events") => {
     setActiveTab(tab);
+    if (tab !== "events" || requested.current) return;
+    requested.current = true;
+    setLoading(true);
+    void (async () => {
+      try {
+        const response = await fetch("/api/calendar-events", { cache: "no-store" });
+        if (!response.ok) throw new Error("Unable to load events");
+        const data = await response.json();
+        if (data?.success !== true) throw new Error("Invalid event response");
+        setEvents(validateEvents(data.events));
+      } catch {
+        setError("Upcoming events are temporarily unavailable. Please reload the page to try again.");
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, []);
 
+  const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const next: "news" | "events" =
+      event.key === "Home"
+        ? "news"
+        : event.key === "End"
+          ? "events"
+          : activeTab === "news"
+            ? "events"
+            : "news";
+    handleTabChange(next);
+    event.currentTarget.parentElement
+      ?.querySelector<HTMLButtonElement>(`#${next}-tab`)
+      ?.focus();
+  };
+
+  const upcomingEvents = events
+    .filter(
+      (event) =>
+        event.eventScope === "campus" &&
+        event.status === "scheduled" &&
+        Date.parse(event.end) > Date.now()
+    )
+    .sort((a, b) => Date.parse(a.start) - Date.parse(b.start))
+    .slice(0, 3);
+
+  const displayNews = newsItems.slice(0, 3);
+  const featuredNews = displayNews[0];
+  const supportingNews = displayNews.slice(1);
+
+  const featuredEvent = upcomingEvents[0];
+  const supportingEvents = upcomingEvents.slice(1);
+
   return (
-    <section id="news-events" className="section-container mt-5 bg-white">
-      <div className="container mx-auto">
-        <div className="mb-12 text-center">
-          <h2
-            className="
-            mb-4 text-3xl font-bold text-primary
-            md:text-4xl
-          "
-          >
-            News & Events
-          </h2>
-          <p className="mx-auto max-w-2xl text-gray-600">
-            Stay updated with the latest happenings and upcoming events at SoIT
-          </p>
-          <div className="mx-auto mt-4 h-1 w-20 bg-accent"></div>
-        </div>
+    <section
+      id="news-events"
+      className="
+        relative border-y border-slate-200/60 bg-linear-to-b from-slate-50/70
+        via-white to-slate-50/40 py-12
+        md:py-16
+      "
+      aria-label="News and Upcoming Events"
+    >
+      <div className="
+        container mx-auto px-4
+        sm:px-6
+        lg:px-8
+      ">
+        {/* Unified Section Header & Tab Controls */}
+        <NewsEventsHeader
+          activeTab={activeTab}
+          onTabChange={handleTabChange}
+          onTabKeyDown={handleTabKeyDown}
+        />
 
-        <div className="mb-8 flex justify-center">
-          <div
-            className="
-            inline-flex rounded-lg border border-gray-200 shadow-sm
+        {/* Tab Panel */}
+        <div
+          id={`${activeTab}-panel`}
+          role="tabpanel"
+          aria-labelledby={`${activeTab}-tab`}
+          tabIndex={0}
+          className="
+            min-h-[380px] rounded-2xl
+            focus-visible:ring-2 focus-visible:ring-red-500
+            focus-visible:ring-offset-4 focus-visible:outline-none
           "
-            role="group"
-          >
-            <button
-              type="button"
-              className={`
-                rounded-l-lg border-r border-gray-200 px-6 py-3 text-sm
-                font-medium transition-all duration-200
-                focus:ring-2 focus:ring-red-500 focus:ring-offset-2
-                focus:outline-none
-                ${
-                  activeTab === "news"
-                    ? "bg-red-600 text-white shadow-md"
-                    : `
-                    bg-white text-gray-700
-                    hover:bg-gray-50
-                  `
-                }
-              `}
-              onClick={() => handleTabChange("news")}
-              aria-pressed={activeTab === "news"}
-            >
-              Latest News
-            </button>
-            <button
-              type="button"
-              className={`
-                rounded-r-lg px-6 py-3 text-sm font-medium transition-all
-                duration-200
-                focus:ring-2 focus:ring-red-500 focus:ring-offset-2
-                focus:outline-none
-                ${
-                  activeTab === "events"
-                    ? "bg-red-600 text-white shadow-md"
-                    : `
-                    bg-white text-gray-700
-                    hover:bg-gray-50
-                  `
-                }
-              `}
-              onClick={() => handleTabChange("events")}
-              aria-pressed={activeTab === "events"}
-            >
-              Upcoming Events
-            </button>
-          </div>
-        </div>
-
-        <div className="min-h-100">
+        >
           {activeTab === "news" ? (
-            <div
-              className="
-              grid grid-cols-1 gap-8 opacity-100 transition-opacity duration-300
-              md:grid-cols-3
-            "
-            >
-              {newsItems.map((item) => (
-                <div
-                  key={item.id}
-                  className="
-                    overflow-hidden rounded-lg bg-white shadow-md
-                    transition-shadow duration-300
-                    hover:shadow-lg
-                  "
-                >
-                  <div className="relative h-48 overflow-hidden bg-gray-200">
-                    <Image
-                      src={item.image}
-                      alt={item.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                      className="
-                        object-cover transition-transform duration-300
-                        hover:scale-105
-                      "
-                      unoptimized
-                    />
-                  </div>
-                  <div className="p-6">
-                    <div
-                      className="
-                      mb-2 flex items-center text-sm text-gray-600
-                    "
-                    >
-                      <Calendar className="mr-1 size-4" />
-                      {item.date}
-                    </div>
-                    <h3 className="mb-2 text-xl font-semibold text-gray-900">
-                      {item.title}
-                    </h3>
-                    <p className="mb-4 line-clamp-9 text-gray-700">
-  {item.excerpt}
-</p>
-
-                    {/* <button className="text-blue-600 font-medium hover:text-blue-800 transition-colors flex items-center group">
-                      Read More
-                      <ChevronRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />
-                    </button> */}
-                  </div>
+            /* Latest News: 1 Featured + 2 Supporting Cards */
+            <div className="
+              grid grid-cols-1 gap-6
+              lg:grid-cols-12
+            ">
+              {featuredNews && (
+                <div className="lg:col-span-7">
+                  <FeaturedNewsCard item={featuredNews} />
                 </div>
-              ))}
+              )}
+              {supportingNews.length > 0 && (
+                <div className="
+                  flex flex-col gap-6
+                  lg:col-span-5
+                ">
+                  {supportingNews.map((item) => (
+                    <SupportingNewsCard key={item.id} item={item} />
+                  ))}
+                </div>
+              )}
             </div>
           ) : (
-            <WorkInProgress
-              embedded
-              showActions={false}
-              title="Upcoming events are coming soon"
-              description="We are lining up the next set of SoIT events and will publish the full schedule here shortly."
-              expectedLaunch="Please check back soon for new event announcements and registration details."
-            />
+            /* Upcoming Events */
+            <div aria-busy={loading}>
+              {loading ? (
+                <EventLoadingSkeleton />
+              ) : error ? (
+                <EventEmptyState message={error} isError={true} />
+              ) : upcomingEvents.length === 0 ? (
+                <EventEmptyState message="No upcoming campus events have been announced yet. Please check back soon." />
+              ) : (
+                <div className="
+                  grid grid-cols-1 gap-6
+                  lg:grid-cols-12
+                ">
+                  {/* Single event: centered 8-column card; Multiple: 7-column featured */}
+                  {featuredEvent && (
+                    <div
+                      className={
+                        upcomingEvents.length === 1
+                          ? "lg:col-span-8 lg:col-start-3"
+                          : "lg:col-span-7"
+                      }
+                    >
+                      <FeaturedEventCard event={featuredEvent} />
+                    </div>
+                  )}
+
+                  {/* Supporting Events: 5-column vertical stack */}
+                  {supportingEvents.length > 0 && (
+                    <div className="
+                      flex flex-col gap-6
+                      lg:col-span-5
+                    ">
+                      {supportingEvents.map((event) => (
+                        <SupportingEventCard key={event.id} event={event} />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* View All Events Link */}
+              {!loading && !error && upcomingEvents.length > 0 && (
+                <div className="mt-10 text-center">
+                  <Link
+                    href="/calendars"
+                    className="
+                      group
+                      hover:text-primary
+                      inline-flex items-center gap-2 rounded-xl border
+                      border-slate-300/80 bg-white px-6 py-3 text-sm
+                      font-semibold text-slate-700 shadow-xs transition-all
+                      duration-200
+                      hover:border-slate-400 hover:bg-slate-50 hover:shadow-sm
+                      focus-visible:ring-2 focus-visible:ring-red-500
+                      focus-visible:ring-offset-2 focus-visible:outline-none
+                    "
+                  >
+                    <span>View All Events</span>
+                    <ArrowRight className="
+                      text-accent size-4 transition-transform duration-200
+                      group-hover:translate-x-1
+                    " />
+                  </Link>
+                </div>
+              )}
+            </div>
           )}
         </div>
-
-        {/* <div className="mt-12 text-center">
-          <button className="inline-flex items-center px-6 py-3 bg-red-600 text-white font-medium rounded-lg hover:bg-red-700 transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 shadow-lg hover:shadow-xl">
-            View All {activeTab === 'news' ? 'News' : 'Events'}
-            <ChevronRight className="w-5 h-5 ml-2" />
-          </button>
-        </div> */}
       </div>
     </section>
   );

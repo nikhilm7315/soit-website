@@ -1,3 +1,5 @@
+import type { EventClassification } from "@/lib/calendar/events";
+
 export class WorkflowError extends Error {
   constructor(public status: number, message: string) {
     super(message);
@@ -25,6 +27,8 @@ export type ReviewSession = {
   exp: number;
 };
 
+export type ListingType = "event" | "opportunity";
+
 export type EventRequest = {
   name: string;
   email: string;
@@ -40,6 +44,7 @@ export type EventRequest = {
   registrationUrl: string;
   documentUrl?: string;
   category: "soit-event";
+  listingType?: ListingType;
 };
 
 export type RequestStatus = "Awaiting verification" | "Pending" | "Approved" | "Rejected";
@@ -53,6 +58,7 @@ export type ReviewDecision = ReviewAcknowledgment & {
 };
 
 export type RequestRecord = {
+  classification?: EventClassification; // Administrator-owned; absent on historical or unclassified requests.
   consent?: { version: string; acceptedAt: number };
   reviewRecipients?: ReviewerDelivery[];
   decision?: ReviewDecision;

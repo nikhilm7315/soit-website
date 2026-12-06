@@ -1,7 +1,3 @@
-/**
- * Virtual Campus Tour - Scene Registry
- * Comprehensive registry of all 29 image-backed campus scenes.
- */
 
 import {
   CategoryMetadata,
@@ -68,9 +64,9 @@ export const DEFAULT_STANDARD_PHOTO_CONFIG: StandardPhotoViewerConfig = {
 };
 
 export const SCENE_REGISTRY: SceneRegistry = {
-  // ==========================================
+
   // CAMPUS GROUNDS & ENTRANCE (2 Scenes)
-  // ==========================================
+
   main_gate: {
     id: "main_gate",
     title: "Main Gate",
@@ -79,6 +75,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
     productionImagePath: "/panoramas/optimized/main_gate.webp",
     thumbnailPath: "/panoramas/thumbnails/main_gate_thumb.webp",
     mobileImagePath: "/panoramas/optimized/main_gate_mobile.webp",
+    description:
+      "The primary entrance to the RGPV campus along Airport Road, featuring the main security checkpoint, vehicle access lanes, and pedestrian avenues leading into the university grounds.",
     connections: ["admin_block", "cafeteria_stationery_photocopy"],
     availability: "available",
     config: {
@@ -91,8 +89,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
         type: "scene",
         targetSceneId: "admin_block",
         title: "Go to Admin Block",
-        isCalibrated: false,
-        coordinates: { pitch: -5, yaw: 60 },
+        isCalibrated: true,
+        coordinates: { pitch: 10.78, yaw: 175.13 },
         tooltipText: "Admin Block",
       },
       {
@@ -100,7 +98,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
         type: "scene",
         targetSceneId: "cafeteria_stationery_photocopy",
         title: "Go to Cafeteria, Stationery & Photocopy",
-        isCalibrated: false,
+        isCalibrated: true,
+        coordinates: { pitch: -1.84, yaw: 157.21 },
         tooltipText: "Cafeteria & Stationery",
       },
     ],
@@ -115,7 +114,7 @@ export const SCENE_REGISTRY: SceneRegistry = {
     thumbnailPath: "/panoramas/thumbnails/cafeteria_stationery_photocopy_thumb.webp",
     mobileImagePath: "/panoramas/optimized/cafeteria_stationery_photocopy_mobile.webp",
     description:
-      "Convenient shopping facility on campus with stores for daily necessities, stationery, photocopying services, and other essential items for student and staff convenience.",
+      "Campus convenience facility offering stationery, photocopying services, daily essentials, and quick refreshments for students, faculty, and campus visitors.",
     connections: ["main_gate"],
     availability: "available",
     config: {
@@ -128,15 +127,16 @@ export const SCENE_REGISTRY: SceneRegistry = {
         type: "scene",
         targetSceneId: "main_gate",
         title: "Return to Main Gate",
-        isCalibrated: false,
+        isCalibrated: true,
+        coordinates: { pitch: -22.31, yaw: 16.48 },
         tooltipText: "Main Gate",
       },
     ],
   },
 
-  // ==========================================
+
   // ADMINISTRATION (2 Scenes)
-  // ==========================================
+
   admin_block: {
     id: "admin_block",
     title: "Admin Block",
@@ -145,7 +145,7 @@ export const SCENE_REGISTRY: SceneRegistry = {
     productionImagePath: "/panoramas/optimized/admin_block.jpeg",
     thumbnailPath: "/panoramas/thumbnails/admin_block_thumb.webp",
     description:
-      "Central administrative hub housing various university offices including registrar, examination cell, accounts, and other administrative departments ensuring smooth functioning of university operations.",
+      "The primary administrative complex of RGPV, accommodating university governance offices, administrative departments, and general inquiry services for students and visitors.",
     connections: ["main_gate", "admin_inside"],
     availability: "available",
     config: DEFAULT_PANORAMA_CONFIG,
@@ -178,6 +178,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
     viewerType: "panorama",
     productionImagePath: "/panoramas/optimized/admin_inside.jpeg",
     thumbnailPath: "/panoramas/thumbnails/admin_inside_thumb.webp",
+    description:
+      "The central interior foyer of the Administrative Block, featuring wide corridors, departmental reception desks, and staircases connecting the building's administrative offices.",
     connections: ["admin_block", "krc", "central_library"],
     availability: "available",
     config: DEFAULT_PANORAMA_CONFIG,
@@ -212,21 +214,36 @@ export const SCENE_REGISTRY: SceneRegistry = {
     ],
   },
 
-  // ==========================================
+
   // CENTRAL FACILITIES & LIBRARY (2 Scenes)
-  // ==========================================
+
   krc: {
     id: "krc",
     title: "KRC (Knowledge Resource Centre)",
     category: "central_facilities",
     viewerType: "panorama",
-    productionImagePath: "/panoramas/optimized/krc.jpeg",
-    thumbnailPath: "/panoramas/thumbnails/krc_thumb.webp",
+    productionImagePath: "/panoramas/optimized/krc_v2.webp",
+    thumbnailPath: "/panoramas/thumbnails/krc_v2_thumb.webp",
+    mobileImagePath: "/panoramas/optimized/krc_v2_mobile.webp",
     description:
-      "A modern knowledge hub equipped with digital resources, collaborative workspaces, access to global research databases, and advanced learning technologies fostering innovation and academic excellence.",
+      "The Knowledge Resource Centre at RGPV, providing reference collections, quiet study areas, reading spaces, and access to academic learning materials.",
     connections: ["admin_inside", "uit", "central_library"],
     availability: "available",
-    config: DEFAULT_PANORAMA_CONFIG,
+    config: {
+      ...DEFAULT_PANORAMA_CONFIG,
+      haov: 360,
+      vaov: 80,
+      minYaw: -180,
+      maxYaw: 180,
+      minPitch: -30,
+      maxPitch: 30,
+      avoidShowingBackground: false,
+      minHfov: 20,
+      maxHfov: 85,
+      hfov: 70,
+      yaw: 0,
+      pitch: 0,
+    },
     hotspots: [
       {
         id: "krc_to_admin_inside",
@@ -234,7 +251,7 @@ export const SCENE_REGISTRY: SceneRegistry = {
         targetSceneId: "admin_inside",
         title: "Go back to Admin Block",
         isCalibrated: true,
-        coordinates: { pitch: -5, yaw: 40 },
+        coordinates: { pitch: 0.59, yaw: 42.26 },
         tooltipText: "Admin Block",
       },
       {
@@ -243,7 +260,7 @@ export const SCENE_REGISTRY: SceneRegistry = {
         targetSceneId: "uit",
         title: "Go to UIT",
         isCalibrated: true,
-        coordinates: { pitch: -5, yaw: -75 },
+        coordinates: { pitch: -0.71, yaw: -42.58 },
         tooltipText: "UIT",
       },
       {
@@ -251,7 +268,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
         type: "scene",
         targetSceneId: "central_library",
         title: "Go to Central Library",
-        isCalibrated: false,
+        isCalibrated: true,
+        coordinates: { pitch: 0.12, yaw: 19.59 },
         tooltipText: "Central Library",
       },
     ],
@@ -262,13 +280,28 @@ export const SCENE_REGISTRY: SceneRegistry = {
     title: "Central Library",
     category: "central_facilities",
     viewerType: "panorama",
-    productionImagePath: "/panoramas/optimized/central_lib.jpeg",
-    thumbnailPath: "/panoramas/thumbnails/central_lib_thumb.webp",
+    productionImagePath: "/panoramas/optimized/central_library_v2.webp",
+    thumbnailPath: "/panoramas/thumbnails/central_library_v2_thumb.webp",
+    mobileImagePath: "/panoramas/optimized/central_library_v2_mobile.webp",
     description:
-      "A vast repository of knowledge with extensive collection of books, journals, e-resources, and digital databases. Features reading halls, discussion rooms, and 24/7 access during examination periods.",
+      "The central university library, housing extensive academic book collections, course references, journals, and dedicated reading halls for university students and researchers.",
     connections: ["admin_inside", "uit", "krc"],
     availability: "available",
-    config: DEFAULT_PANORAMA_CONFIG,
+    config: {
+      ...DEFAULT_PANORAMA_CONFIG,
+      haov: 360,
+      vaov: 80,
+      minYaw: -180,
+      maxYaw: 180,
+      minPitch: -30,
+      maxPitch: 30,
+      avoidShowingBackground: false,
+      minHfov: 20,
+      maxHfov: 85,
+      hfov: 70,
+      yaw: 0,
+      pitch: 0,
+    },
     hotspots: [
       {
         id: "central_lib_to_admin_inside",
@@ -276,7 +309,7 @@ export const SCENE_REGISTRY: SceneRegistry = {
         targetSceneId: "admin_inside",
         title: "Go back to Admin Block",
         isCalibrated: true,
-        coordinates: { pitch: -5, yaw: 150 },
+        coordinates: { pitch: -14.08, yaw: -94.78 },
         tooltipText: "Admin Block",
       },
       {
@@ -285,7 +318,7 @@ export const SCENE_REGISTRY: SceneRegistry = {
         targetSceneId: "uit",
         title: "Go to UIT",
         isCalibrated: true,
-        coordinates: { pitch: -5, yaw: -145 },
+        coordinates: { pitch: -14.46, yaw: -8.5 },
         tooltipText: "UIT",
       },
       {
@@ -293,7 +326,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
         type: "scene",
         targetSceneId: "krc",
         title: "Go to KRC",
-        isCalibrated: false,
+        isCalibrated: true,
+        coordinates: { pitch: -12.39, yaw: -78.3 },
         tooltipText: "KRC",
       },
     ],
@@ -309,6 +343,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
     viewerType: "panorama",
     productionImagePath: "/panoramas/optimized/uit.jpeg",
     thumbnailPath: "/panoramas/thumbnails/uit_thumb.webp",
+    description:
+      "The University Institute of Technology academic building, housing classrooms, departmental offices, and lecture halls for engineering and technology degree programs across the campus.",
     connections: ["krc", "central_library", "ece_dept"],
     availability: "available",
     config: DEFAULT_PANORAMA_CONFIG,
@@ -336,7 +372,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
         type: "scene",
         targetSceneId: "ece_dept",
         title: "Go to ECE Department",
-        isCalibrated: false,
+        isCalibrated: true,
+        coordinates: { pitch: -10.92, yaw: -29.03 },
         tooltipText: "ECE Department",
       },
     ],
@@ -349,6 +386,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
     viewerType: "panorama",
     productionImagePath: "/panoramas/optimized/ece_dept.jpeg",
     thumbnailPath: "/panoramas/thumbnails/ece_dept_thumb.webp",
+    description:
+      "The Department of Electronics and Communication Engineering building, accommodating instructional classrooms, departmental staff offices, and academic spaces dedicated to electronics coursework.",
     connections: ["uit", "civil_dept"],
     availability: "available",
     config: DEFAULT_PANORAMA_CONFIG,
@@ -381,6 +420,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
     viewerType: "panorama",
     productionImagePath: "/panoramas/optimized/civil_dept.jpeg",
     thumbnailPath: "/panoramas/thumbnails/civil_dept_thumb.webp",
+    description:
+      "The Department of Civil Engineering facility, housing lecture rooms, faculty offices, and academic teaching spaces for structural, environmental, and infrastructure studies.",
     connections: ["ece_dept", "soit_main", "soit_block2_exterior"],
     availability: "available",
     config: DEFAULT_PANORAMA_CONFIG,
@@ -390,7 +431,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
         type: "scene",
         targetSceneId: "ece_dept",
         title: "Go to ECE Department",
-        isCalibrated: false,
+        isCalibrated: true,
+        coordinates: { pitch: -0.19, yaw: 128.72 },
         tooltipText: "ECE Department",
       },
       {
@@ -407,7 +449,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
         type: "scene",
         targetSceneId: "soit_block2_exterior",
         title: "Go to SoIT Block 2",
-        isCalibrated: false,
+        isCalibrated: true,
+        coordinates: { pitch: 12.03, yaw: -47.97 },
         tooltipText: "SoIT Block 2",
       },
     ],
@@ -423,6 +466,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
     viewerType: "standard_photo",
     productionImagePath: "/panoramas/optimized/soit_main.webp",
     thumbnailPath: "/panoramas/thumbnails/soit_main_thumb.webp",
+    description:
+      "The main building of the School of Information Technology, featuring an entrance portico, multi-storey red-brick facade, and access to departmental classrooms, laboratories, and offices.",
     connections: ["civil_dept", "soit_block2_exterior", "ground_floor"],
     availability: "available",
     config: DEFAULT_STANDARD_PHOTO_CONFIG,
@@ -432,7 +477,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
         type: "scene",
         targetSceneId: "civil_dept",
         title: "Go back to Civil Department",
-        isCalibrated: false,
+        isCalibrated: true,
+        coordinates: { x: 92.08, y: 29.69 },
         tooltipText: "Civil Department",
       },
       {
@@ -440,7 +486,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
         type: "scene",
         targetSceneId: "soit_block2_exterior",
         title: "Go to SoIT Block 2",
-        isCalibrated: false,
+        isCalibrated: true,
+        coordinates: { x: 90.19, y: 58.72 },
         tooltipText: "SoIT Block 2",
       },
       {
@@ -448,7 +495,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
         type: "scene",
         targetSceneId: "ground_floor",
         title: "Enter Ground Floor",
-        isCalibrated: false,
+        isCalibrated: true,
+        coordinates: { x: 62.06, y: 63.15 },
         tooltipText: "Enter Building",
       },
     ],
@@ -461,9 +509,12 @@ export const SCENE_REGISTRY: SceneRegistry = {
     id: "soit_block2_exterior",
     title: "SoIT Block 2 Exterior",
     category: "soit_block_2",
-    viewerType: "standard_photo",
-    productionImagePath: "/panoramas/optimized/soit_block2_exterior.webp",
-    thumbnailPath: "/panoramas/thumbnails/soit_block2_exterior_thumb.webp",
+    viewerType: "panorama",
+    productionImagePath: "/panoramas/optimized/soit_block2_exterior_v2.webp",
+    thumbnailPath: "/panoramas/thumbnails/soit_block2_exterior_v2_thumb.webp",
+    mobileImagePath: "/panoramas/optimized/soit_block2_exterior_v2_mobile.webp",
+    description:
+      "The exterior of SoIT Block 2, an academic extension building housing additional lecture halls, faculty workspaces, and instructional areas.",
     connections: [
       "civil_dept",
       "soit_main",
@@ -471,14 +522,29 @@ export const SCENE_REGISTRY: SceneRegistry = {
       "soit_block2_classroom",
     ],
     availability: "available",
-    config: DEFAULT_STANDARD_PHOTO_CONFIG,
+    config: {
+      ...DEFAULT_PANORAMA_CONFIG,
+      haov: 360,
+      vaov: 118,
+      minYaw: -180,
+      maxYaw: 180,
+      minPitch: -35,
+      maxPitch: 35,
+      avoidShowingBackground: false,
+      minHfov: 20,
+      maxHfov: 85,
+      hfov: 70,
+      yaw: 0,
+      pitch: 0,
+    },
     hotspots: [
       {
         id: "b2ext_to_civil",
         type: "scene",
         targetSceneId: "civil_dept",
         title: "Go to Civil Department",
-        isCalibrated: false,
+        isCalibrated: true,
+        coordinates: { pitch: -0.68, yaw: -31.35 },
         tooltipText: "Civil Department",
       },
       {
@@ -486,7 +552,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
         type: "scene",
         targetSceneId: "soit_main",
         title: "Go to SoIT Main Block",
-        isCalibrated: false,
+        isCalibrated: true,
+        coordinates: { pitch: 3.45, yaw: 22.95 },
         tooltipText: "SoIT Main Block",
       },
       {
@@ -494,7 +561,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
         type: "scene",
         targetSceneId: "soit_block2_ground_floor",
         title: "Enter Ground Floor Gallery",
-        isCalibrated: false,
+        isCalibrated: true,
+        coordinates: { pitch: -0.71, yaw: -13.49 },
         tooltipText: "Ground Floor Gallery",
       },
       {
@@ -502,7 +570,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
         type: "scene",
         targetSceneId: "soit_block2_classroom",
         title: "Go to First Floor Classroom",
-        isCalibrated: false,
+        isCalibrated: true,
+        coordinates: { pitch: 9.54, yaw: -14.58 },
         tooltipText: "First Floor Classroom",
       },
       {
@@ -511,7 +580,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
         title: "Block 2 - Second Floor",
         infoTitle: "Block 2 - Second Floor",
         infoDescription: "Second Floor is currently restricted/unavailable.",
-        isCalibrated: false,
+        isCalibrated: true,
+        coordinates: { pitch: 18.49, yaw: -14.62 },
         tooltipText: "Second Floor (Unavailable)",
       },
     ],
@@ -521,19 +591,40 @@ export const SCENE_REGISTRY: SceneRegistry = {
     id: "soit_block2_ground_floor",
     title: "SoIT Block 2 Ground Floor Gallery",
     category: "soit_block_2",
-    viewerType: "standard_photo",
-    productionImagePath: "/panoramas/optimized/soit_block2_ground_floor.webp",
-    thumbnailPath: "/panoramas/thumbnails/soit_block2_ground_floor_thumb.webp",
+    viewerType: "panorama",
+    productionImagePath:
+      "/panoramas/optimized/soit_block2_ground_floor_v2.webp",
+    thumbnailPath:
+      "/panoramas/thumbnails/soit_block2_ground_floor_v2_thumb.webp",
+    mobileImagePath:
+      "/panoramas/optimized/soit_block2_ground_floor_v2_mobile.webp",
+    description:
+      "The ground floor corridor of SoIT Block 2, providing wide circulation pathways, informational notice boards, and direct entry to ground-level classrooms and faculty rooms.",
     connections: ["soit_block2_exterior", "soit_block2_faculty_cabin"],
     availability: "available",
-    config: DEFAULT_STANDARD_PHOTO_CONFIG,
+    config: {
+      ...DEFAULT_PANORAMA_CONFIG,
+      haov: 360,
+      vaov: 82,
+      minYaw: -180,
+      maxYaw: 180,
+      minPitch: -30,
+      maxPitch: 30,
+      avoidShowingBackground: false,
+      minHfov: 20,
+      maxHfov: 85,
+      hfov: 70,
+      yaw: 0,
+      pitch: 0,
+    },
     hotspots: [
       {
         id: "b2gf_to_exterior",
         type: "scene",
         targetSceneId: "soit_block2_exterior",
         title: "Exit to Block 2 Exterior",
-        isCalibrated: false,
+        isCalibrated: true,
+        coordinates: { pitch: 1.88, yaw: 56.16 },
         tooltipText: "Block 2 Exterior",
       },
       {
@@ -541,7 +632,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
         type: "scene",
         targetSceneId: "soit_block2_faculty_cabin",
         title: "Go to Faculty Cabin",
-        isCalibrated: false,
+        isCalibrated: true,
+        coordinates: { pitch: 1.58, yaw: -96.56 },
         tooltipText: "Faculty Cabin",
       },
     ],
@@ -554,6 +646,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
     viewerType: "standard_photo",
     productionImagePath: "/panoramas/optimized/soit_block2_faculty_cabin.webp",
     thumbnailPath: "/panoramas/thumbnails/soit_block2_faculty_cabin_thumb.webp",
+    description:
+      "A faculty office within SoIT Block 2, arranged with individual workspaces and consultation seating for academic mentoring, student guidance, and course preparation.",
     connections: ["soit_block2_ground_floor"],
     availability: "available",
     config: DEFAULT_STANDARD_PHOTO_CONFIG,
@@ -563,7 +657,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
         type: "scene",
         targetSceneId: "soit_block2_ground_floor",
         title: "Back to Ground Floor Gallery",
-        isCalibrated: false,
+        isCalibrated: true,
+        coordinates: { x: 12.5, y: 88.84 },
         tooltipText: "Ground Floor Gallery",
       },
     ],
@@ -573,27 +668,48 @@ export const SCENE_REGISTRY: SceneRegistry = {
     id: "soit_block2_classroom",
     title: "SoIT Block 2 Classroom",
     category: "soit_block_2",
-    viewerType: "standard_photo",
-    productionImagePath: "/panoramas/optimized/soit_block2_classroom.webp",
-    thumbnailPath: "/panoramas/thumbnails/soit_block2_classroom_thumb.webp",
+    viewerType: "panorama",
+    productionImagePath:
+      "/panoramas/optimized/soit_block2_classroom_v2.webp",
+    thumbnailPath:
+      "/panoramas/thumbnails/soit_block2_classroom_v2_thumb.webp",
+    mobileImagePath:
+      "/panoramas/optimized/soit_block2_classroom_v2_mobile.webp",
+    description:
+      "A spacious instructional classroom in SoIT Block 2, equipped with tiered bench seating, a whiteboard teaching area, and large windows for natural ventilation.",
     connections: ["soit_block2_exterior"],
     availability: "available",
-    config: DEFAULT_STANDARD_PHOTO_CONFIG,
+    config: {
+      ...DEFAULT_PANORAMA_CONFIG,
+      haov: 360,
+      vaov: 75,
+      minYaw: -180,
+      maxYaw: 180,
+      minPitch: -28,
+      maxPitch: 28,
+      avoidShowingBackground: false,
+      minHfov: 20,
+      maxHfov: 85,
+      hfov: 70,
+      yaw: 0,
+      pitch: 0,
+    },
     hotspots: [
       {
         id: "b2cls_to_exterior",
         type: "scene",
         targetSceneId: "soit_block2_exterior",
         title: "Back to Block 2 Exterior",
-        isCalibrated: false,
+        isCalibrated: true,
+        coordinates: { pitch: 4.65, yaw: -116.99 },
         tooltipText: "Block 2 Exterior",
       },
     ],
   },
 
-  // ==========================================
+
   // SOIT MAIN BLOCK INTERIOR (15 Scenes)
-  // ==========================================
+
   ground_floor: {
     id: "ground_floor",
     title: "Ground Floor",
@@ -601,6 +717,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
     viewerType: "panorama",
     productionImagePath: "/panoramas/optimized/Ground_floor.webp",
     thumbnailPath: "/panoramas/thumbnails/Ground_floor_thumb.webp",
+    description:
+      "The central ground floor entrance lobby of the SoIT Main Building, providing immediate access to the central staircase, hallways, and ground-level departmental facilities.",
     connections: ["soit_main", "stairs_1st"],
     availability: "available",
     config: DEFAULT_PANORAMA_CONFIG,
@@ -633,6 +751,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
     viewerType: "panorama",
     productionImagePath: "/panoramas/optimized/Stairs_to_1st_Floor.webp",
     thumbnailPath: "/panoramas/thumbnails/Stairs_to_1st_Floor_thumb.webp",
+    description:
+      "The primary staircase connecting the ground floor to the first floor in the SoIT building, featuring wide treads, protective railings, and natural lighting.",
     connections: ["ground_floor", "first_floor"],
     availability: "available",
     config: DEFAULT_PANORAMA_CONFIG,
@@ -665,6 +785,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
     viewerType: "panorama",
     productionImagePath: "/panoramas/optimized/First floor.webp",
     thumbnailPath: "/panoramas/thumbnails/First floor_thumb.webp",
+    description:
+      "The central first-floor foyer of the SoIT Main Building, serving as a primary junction connecting instructional computing laboratories, classrooms, and upper-level stairwells.",
     connections: ["stairs_1st", "cyber_lab", "washroom", "office", "corr_2nd"],
     availability: "available",
     config: DEFAULT_PANORAMA_CONFIG,
@@ -724,6 +846,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
     viewerType: "panorama",
     productionImagePath: "/panoramas/optimized/Cyber_Lab.webp",
     thumbnailPath: "/panoramas/thumbnails/Cyber_Lab_thumb.webp",
+    description:
+      "A dedicated computing laboratory on the first floor of SoIT, arranged with desktop computer workstations and instructional display boards for practical programming coursework.",
     connections: ["first_floor"],
     availability: "available",
     config: DEFAULT_PANORAMA_CONFIG,
@@ -747,6 +871,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
     viewerType: "panorama",
     productionImagePath: "/panoramas/optimized/Washroom.webp",
     thumbnailPath: "/panoramas/thumbnails/Washroom_thumb.webp",
+    description:
+      "Restroom facilities located along the main building corridor, maintained for student, faculty, and visitor convenience.",
     connections: ["first_floor", "bs_1st"],
     availability: "available",
     config: DEFAULT_PANORAMA_CONFIG,
@@ -779,6 +905,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
     viewerType: "panorama",
     productionImagePath: "/panoramas/optimized/BS_1st.webp",
     thumbnailPath: "/panoramas/thumbnails/BS_1st_thumb.webp",
+    description:
+      "An instructional classroom on the first floor of the SoIT building, arranged with student desks and front teaching boards for lectures and tutorials.",
     connections: ["washroom", "bs_2nd"],
     availability: "available",
     config: DEFAULT_PANORAMA_CONFIG,
@@ -811,6 +939,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
     viewerType: "panorama",
     productionImagePath: "/panoramas/optimized/BS_2nd.webp",
     thumbnailPath: "/panoramas/thumbnails/BS_2nd_thumb.webp",
+    description:
+      "A lecture classroom on the second floor of the SoIT building, providing bench seating, chalkboard teaching areas, and exterior windows for natural light.",
     connections: ["bs_1st", "ds_lab"],
     availability: "available",
     config: DEFAULT_PANORAMA_CONFIG,
@@ -843,6 +973,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
     viewerType: "panorama",
     productionImagePath: "/panoramas/optimized/DS_Lab.webp",
     thumbnailPath: "/panoramas/thumbnails/DS_Lab_thumb.webp",
+    description:
+      "The Data Science computing laboratory inside SoIT, arranged with networked computer workstations for software practicals, data analysis exercises, and student project sessions.",
     connections: ["bs_2nd"],
     availability: "available",
     config: DEFAULT_PANORAMA_CONFIG,
@@ -866,6 +998,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
     viewerType: "panorama",
     productionImagePath: "/panoramas/optimized/Office.webp",
     thumbnailPath: "/panoramas/thumbnails/Office_thumb.webp",
+    description:
+      "The departmental administrative office of SoIT, handling academic records, administrative coordination, student inquiries, and official university communications.",
     connections: ["first_floor", "conf_hall", "staff_room"],
     availability: "available",
     config: DEFAULT_PANORAMA_CONFIG,
@@ -907,6 +1041,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
     viewerType: "panorama",
     productionImagePath: "/panoramas/optimized/Conference_Hall.webp",
     thumbnailPath: "/panoramas/thumbnails/Conference_Hall_thumb.webp",
+    description:
+      "The departmental conference hall, furnished with central meeting tables and presentation equipment for faculty discussions, departmental reviews, and academic seminars.",
     connections: ["office"],
     availability: "available",
     config: DEFAULT_PANORAMA_CONFIG,
@@ -930,6 +1066,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
     viewerType: "panorama",
     productionImagePath: "/panoramas/optimized/Staff room.webp",
     thumbnailPath: "/panoramas/thumbnails/Staff room_thumb.webp",
+    description:
+      "A departmental faculty room providing individual desks, reading materials, and workspace for professors and instructors between lecture sessions.",
     connections: ["office"],
     availability: "available",
     config: DEFAULT_PANORAMA_CONFIG,
@@ -953,6 +1091,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
     viewerType: "panorama",
     productionImagePath: "/panoramas/optimized/Way_2nd_Floor.webp",
     thumbnailPath: "/panoramas/thumbnails/Way_2nd_Floor_thumb.webp",
+    description:
+      "The staircase landing leading up to the second floor of the SoIT building, providing access between first-floor laboratories and second-floor academic classrooms.",
     connections: ["first_floor", "corr_2nd"],
     availability: "available",
     config: DEFAULT_PANORAMA_CONFIG,
@@ -985,6 +1125,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
     viewerType: "panorama",
     productionImagePath: "/panoramas/optimized/2nd_Floor_Corridoor.webp",
     thumbnailPath: "/panoramas/thumbnails/2nd_Floor_Corridoor_thumb.webp",
+    description:
+      "The second-floor corridor of the SoIT building, flanked by upper-level lecture rooms, instructional spaces, and stairways leading to the rooftop terrace.",
     connections: ["first_floor", "terrace", "aiml_class"],
     availability: "available",
     config: DEFAULT_PANORAMA_CONFIG,
@@ -1026,6 +1168,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
     viewerType: "panorama",
     productionImagePath: "/panoramas/optimized/Terrace.webp",
     thumbnailPath: "/panoramas/thumbnails/Terrace_thumb.webp",
+    description:
+      "The open rooftop terrace of the SoIT Main Building, offering panoramic views across the university campus grounds, neighbouring academic facilities, and surrounding greenery.",
     connections: ["corr_2nd"],
     availability: "available",
     config: DEFAULT_PANORAMA_CONFIG,
@@ -1049,6 +1193,8 @@ export const SCENE_REGISTRY: SceneRegistry = {
     viewerType: "panorama",
     productionImagePath: "/panoramas/optimized/AIML_Class.webp",
     thumbnailPath: "/panoramas/thumbnails/AIML_Class_thumb.webp",
+    description:
+      "An instructional classroom on the second floor of the SoIT building, equipped with student desks and front instructional boards for advanced degree coursework and seminars.",
     connections: ["corr_2nd"],
     availability: "available",
     config: DEFAULT_PANORAMA_CONFIG,

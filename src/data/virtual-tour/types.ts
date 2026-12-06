@@ -76,6 +76,11 @@ export interface PanoramaViewerConfig {
   vaov?: number;
   minPitch?: number;
   maxPitch?: number;
+  minYaw?: number;
+  maxYaw?: number;
+  avoidShowingBackground?: boolean;
+  yaw?: number;
+  pitch?: number;
   vOffset?: number;
   minHfov?: number;
   hfov?: number;

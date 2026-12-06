@@ -12,6 +12,13 @@ type PannellumViewer = {
   loadScene(sceneId: string, pitch?: number, yaw?: number, hfov?: number): void;
   getPanorama(): string;
   getConfig(): any;
+  addHotSpot(hs: any, sceneId?: string): PannellumViewer;
+  removeHotSpot(hotSpotId: string, sceneId?: string): boolean;
+  startAutoRotate(speed?: number): PannellumViewer;
+  stopAutoRotate(): PannellumViewer;
+  stopMovement?(): void;
+  getNorthOffset(): number;
+  setNorthOffset(heading: number): PannellumViewer;
 };
 
 type Window = {
